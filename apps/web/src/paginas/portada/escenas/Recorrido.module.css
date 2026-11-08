@@ -1,0 +1,109 @@
+/* Unas 4,5 pantallas de scroll; el contenido se queda fijo mientras la cámara avanza. */
+.recorrido {
+  position: relative;
+  height: 450vh;
+  background: var(--espresso);
+}
+
+.fijo {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--lino);
+  /* Mientras llegan los fotogramas se ve el primero (y nunca un hueco claro). */
+  background: var(--espresso) url('/media/recorrido/poster.webp') center / cover;
+}
+
+.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+/* Oscurece abajo a la izquierda para que las frases se lean sobre cualquier fotograma. */
+.velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(30 21 16 / 0.8) 0%, rgb(30 21 16 / 0.25) 45%, transparent 70%),
+    linear-gradient(to right, rgb(30 21 16 / 0.4), transparent 55%);
+}
+
+.texto {
+  position: absolute;
+  left: max(var(--gutter), calc((100% - var(--ancho-max)) / 2));
+  right: var(--gutter);
+  bottom: clamp(4rem, 12vh, 7rem);
+  max-width: 40rem;
+  visibility: hidden;
+}
+
+.frase {
+  margin: 0 0 0.75rem;
+  font-family: var(--fuente-titulo, inherit);
+  font-size: clamp(2.6rem, 1.6rem + 5vw, 6rem);
+  font-weight: 500;
+  font-variation-settings: 'opsz' 144;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.detalle {
+  margin: 0;
+  max-width: 30rem;
+  font-size: var(--t-lg);
+  line-height: 1.5;
+  color: #f1e6d8;
+}
+
+.progreso {
+  position: absolute;
+  left: max(var(--gutter), calc((100% - var(--ancho-max)) / 2));
+  bottom: 1.6rem;
+  width: min(12rem, 40vw);
+  height: 2px;
+  background: rgb(234 220 203 / 0.25);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progreso span {
+  display: block;
+  height: 100%;
+  background: var(--caramelo, #c8915a);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Sin movimiento: imagen fija y las tres frases debajo. */
+.estatico {
+  background: var(--espresso);
+  color: var(--lino);
+}
+
+.estatico img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  object-fit: cover;
+}
+
+.estatico ul {
+  display: grid;
+  gap: 1rem;
+  width: min(100% - 2 * var(--gutter), var(--ancho-max));
+  margin: 0 auto;
+  padding: 2.5rem 0 3.5rem;
+  list-style: none;
+  font-size: var(--t-lg);
+}
+
+.estatico strong {
+  font-weight: 600;
+}

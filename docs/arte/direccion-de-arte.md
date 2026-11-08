@@ -54,4 +54,5 @@ Los originales se guardan en `docs/arte/originales/` (no se despliegan). Las ver
   - **Hero**: bucle perfecto usando la clave como imagen inicial y final. Se descartó la puerta que se abre porque no permite un bucle sin corte.
   - **Recorridos** de puesto, sala y despacho a partir de sus imágenes. En la web se codifican con todos los fotogramas clave (`-g 1`) a 854 px, para poder controlarlos con el scroll.
 - Gasto total: unos 62 créditos (2 claves + 9 imágenes + 4 vídeos).
+- **Recorrido por scroll** (portada, debajo de la cabecera): tres tramos de Kling 3.0 de 10 s (modo estándar, sin sonido, unos 15 créditos cada uno) encadenados con imagen inicial y final: clave → puesto → sala → despacho. `scripts/fotogramas-recorrido.sh 120 ...` los une y saca 120 fotogramas WebP: 1280 px para escritorio (unos 6 MB) y un recorte vertical de 540×720 para móvil (unos 3 MB), en `media/recorrido/`. Los originales del recorrido se guardan recomprimidos (H.264, CRF 18).
 - Los originales están en JPEG de calidad 92 para que el repositorio no crezca; los vídeos se guardan tal como los entrega Higgsfield.
