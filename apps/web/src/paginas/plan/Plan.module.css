@@ -1,0 +1,263 @@
+.pagina {
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) var(--gutter) 3rem;
+}
+
+.pagina h1 {
+  font-size: var(--t-xl);
+}
+
+.seccion {
+  margin-top: 2.5rem;
+}
+
+.seccion h2 {
+  font-size: var(--t-lg);
+}
+
+.suave {
+  color: var(--texto-suave);
+  margin: 0;
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--roble);
+  font-weight: 600;
+}
+
+/* Plan actual: madera oscura, como las tarjetas de la portada */
+.tarjetaActual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2rem;
+  min-height: 10rem;
+  padding: 1.6rem 1.8rem;
+  border-radius: var(--radio-lg);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(200 145 90 / 0.3), transparent 60%),
+    var(--textura-madera), linear-gradient(#5a3a24, #3b2617);
+  color: var(--lino);
+  box-shadow: var(--sombra);
+}
+
+.tarjetaActual h2 {
+  margin: 0.1rem 0 0.6rem;
+  font-size: var(--t-xl);
+}
+
+.tarjetaActual .etiqueta {
+  color: var(--caramelo);
+}
+
+.tarjetaActual .suave {
+  color: #e3d5c4;
+  max-width: 34rem;
+}
+
+.anillo {
+  position: relative;
+  width: 8.5rem;
+  height: 8.5rem;
+  flex: none;
+}
+
+.anillo svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.pista,
+.progreso {
+  fill: none;
+  stroke-width: 10;
+}
+
+.pista {
+  stroke: rgb(255 251 245 / 0.15);
+}
+
+.progreso {
+  stroke: var(--caramelo);
+  stroke-linecap: round;
+}
+
+.horas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: var(--t-sm);
+}
+
+.horas strong {
+  font-family: var(--fuente-titulo);
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.horas small {
+  color: #e3d5c4;
+}
+
+.ventajas {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-sm);
+}
+
+.ventajas li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ventajas svg {
+  color: #b9cbad;
+}
+
+/* Planes */
+.planes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.3rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.esActual {
+  border-color: var(--caramelo);
+  box-shadow: 0 0 0 1px var(--caramelo);
+}
+
+.plan h3 {
+  margin: 0;
+  font-size: var(--t-lg);
+}
+
+.precio {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-weight: 600;
+}
+
+.precio small {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.plan button,
+.marcaActual {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.plan button {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--cafe);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--cafe);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan button:hover:not(:disabled) {
+  background: var(--cafe);
+  color: var(--lino);
+}
+
+.marcaActual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--salvia);
+  font-weight: 600;
+}
+
+/* Facturas */
+.facturas {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facturas li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+}
+
+.facturas li > div {
+  display: grid;
+  grid-column: 1 / -1;
+  font-size: var(--t-sm);
+}
+
+.facturas li > div span {
+  color: var(--texto-suave);
+}
+
+@media (min-width: 640px) {
+  .facturas li {
+    grid-template-columns: 1fr auto auto auto;
+  }
+
+  .facturas li > div {
+    grid-column: auto;
+  }
+}
+
+.fecha {
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.importe {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.facturas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--lino);
+  color: var(--cafe);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.facturas button:hover {
+  border-color: var(--cafe);
+}

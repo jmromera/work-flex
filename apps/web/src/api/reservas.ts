@@ -23,6 +23,7 @@ export interface ReservaCreada {
   id: number;
   estado: EstadoReserva;
   importe: number;
+  horasPlan: number;
   precio: DesglosePrecio;
   expiraEn: string;
 }
@@ -36,6 +37,8 @@ export interface Conflicto409 {
 export interface Presupuesto {
   disponible: boolean;
   precio: DesglosePrecio;
+  /** Horas que le quedan al cliente en su plan y si cubren esta franja (flujo 5b). */
+  plan: { horasDisponibles: number; cubre: boolean };
 }
 
 export const useMisReservas = (activo: boolean) =>
@@ -73,8 +76,12 @@ export function useAccionesReserva() {
   };
   return {
     crear: useMutation({
-      mutationFn: (d: { espacioId: number; inicio: string; fin: string }) =>
-        pedir<ReservaCreada>('/api/v1/reservas', { method: 'POST', body: JSON.stringify(d) }),
+      mutationFn: (d: {
+        espacioId: number;
+        inicio: string;
+        fin: string;
+        usarHorasPlan?: boolean;
+      }) => pedir<ReservaCreada>('/api/v1/reservas', { method: 'POST', body: JSON.stringify(d) }),
       onSettled: refrescar,
     }),
     pagar: useMutation({
@@ -86,9 +93,12 @@ export function useAccionesReserva() {
     }),
     cancelar: useMutation({
       mutationFn: (id: number) =>
-        pedir<{ reembolso: number; politica: string }>(`/api/v1/reservas/${id}`, {
-          method: 'DELETE',
-        }),
+        pedir<{ reembolso: number; horasDevueltas: number; politica: string }>(
+          `/api/v1/reservas/${id}`,
+          {
+            method: 'DELETE',
+          },
+        ),
       onSettled: refrescar,
     }),
     modificar: useMutation({

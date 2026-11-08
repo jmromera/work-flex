@@ -22,6 +22,7 @@ export default function Pasarela() {
   const { referencia = '' } = useParams();
   const [params] = useSearchParams();
   const reservaId = params.get('reserva');
+  const membresiaId = params.get('membresia');
   const navegar = useNavigate();
 
   const pago = useQuery({
@@ -35,7 +36,14 @@ export default function Pasarela() {
         method: 'POST',
       }),
     onSuccess: () =>
-      navegar(reservaId ? `/reservas/${reservaId}?recien=1` : '/reservas', { replace: true }),
+      navegar(
+        reservaId
+          ? `/reservas/${reservaId}?recien=1`
+          : membresiaId
+            ? '/plan?recien=1'
+            : '/reservas',
+        { replace: true },
+      ),
   });
 
   return (

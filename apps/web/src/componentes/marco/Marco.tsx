@@ -88,8 +88,15 @@ function Cuenta() {
   }
   return (
     <>
-      {usuario.rol === 'CLIENTE' && <NavLink to="/reservas">Mis reservas</NavLink>}
-      <span className={css.usuario}>{usuario.nombre.split(' ')[0]}</span>
+      {usuario.rol === 'CLIENTE' && (
+        <>
+          <NavLink to="/reservas">Mis reservas</NavLink>
+          <NavLink to="/plan">Tu plan</NavLink>
+        </>
+      )}
+      <NavLink to="/perfil" className={css.usuario}>
+        {usuario.nombre.split(' ')[0]}
+      </NavLink>
       <button
         type="button"
         className={css.entrar}

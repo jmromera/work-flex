@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, MapPin, Monitor, PenLine, Projector, Users, Video } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ErrorApi, pedir } from '../../api/cliente';
 import { useEspaciosDeSede, useOcupacion } from '../../api/hooks';
@@ -163,6 +163,7 @@ export default function DetalleEspacio() {
           seleccion={seleccionValida}
           descartada={seleccion && !seleccionValida && !ocupacion.isPending ? seleccion : null}
           precio={presupuesto.data?.precio}
+          plan={presupuesto.data?.plan}
           disponible={presupuesto.data?.disponible}
           calculando={presupuesto.isFetching}
           espacio={e}
@@ -188,6 +189,7 @@ interface PropsResumen {
     lineas: { concepto: string; importe: number }[];
   };
   disponible?: boolean;
+  plan?: { horasDisponibles: number; cubre: boolean };
   calculando: boolean;
   espacio?: Espacio & { sede: Sede };
   onElegirFranja: (f: Franja) => void;
@@ -201,6 +203,7 @@ function Resumen({
   descartada,
   precio,
   disponible,
+  plan,
   calculando,
   espacio,
   onElegirFranja,
@@ -212,6 +215,9 @@ function Resumen({
   const { crear, pagar } = useAccionesReserva();
   const otros = useEspaciosDeSede(espacio?.sedeId ?? 0);
   const ocupado = crear.isPending || pagar.isPending;
+  // Flujo 5b: si la franja cabe en las horas del plan, por defecto se usan (sin pagar).
+  const [usarHoras, setUsarHoras] = useState(true);
+  const conHoras = !!plan?.cubre && usarHoras;
 
   const reservar = async () => {
     if (!seleccion) return;
@@ -224,7 +230,13 @@ function Resumen({
         espacioId,
         inicio: `${fecha}T${seleccion.desde}`,
         fin: `${fecha}T${seleccion.hasta}`,
+        usarHorasPlan: conHoras,
       });
+      // Cubierta por el plan: ya está confirmada, sin pasar por la pasarela.
+      if (reserva.estado === 'CONFIRMADA') {
+        navegar(`/reservas/${reserva.id}?recien=1`);
+        return;
+      }
       const pago = await pagar.mutateAsync(reserva.id);
       navegar(`${pago.urlPago}?reserva=${reserva.id}`);
     } catch (error) {
@@ -284,43 +296,76 @@ function Resumen({
               <dt>Precio base</dt>
               <dd>{precio ? formatoEuros(precio.base) : '…'}</dd>
             </div>
-            <AnimatePresence initial={false}>
-              {precio && precio.descuento > 0 && (
+            <AnimatePresence initial={false} mode="popLayout">
+              {conHoras ? (
+                // Flujo 5b: la franja la pagan las horas del plan; no hay importe ni IVA.
                 <motion.div
+                  key="plan"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                 >
-                  <dt>Descuentos</dt>
-                  <dd className={css.descuento}>−{formatoEuros(precio.descuento)}</dd>
+                  <dt>Con tus horas del plan</dt>
+                  <dd className={css.descuento}>−{precio ? formatoEuros(precio.base) : '…'}</dd>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="pago"
+                  className={css.grupo}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  {precio && precio.descuento > 0 && (
+                    <div>
+                      <dt>Descuentos</dt>
+                      <dd className={css.descuento}>−{formatoEuros(precio.descuento)}</dd>
+                    </div>
+                  )}
+                  <div className={css.suave}>
+                    <dt>Base imponible</dt>
+                    <dd>{precio ? formatoEuros(precio.baseImponible) : '…'}</dd>
+                  </div>
+                  <div className={css.suave}>
+                    <dt>IVA (21 %)</dt>
+                    <dd>{precio ? formatoEuros(precio.iva) : '…'}</dd>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className={css.suave}>
-              <dt>Base imponible</dt>
-              <dd>{precio ? formatoEuros(precio.baseImponible) : '…'}</dd>
-            </div>
-            <div className={css.suave}>
-              <dt>IVA (21 %)</dt>
-              <dd>{precio ? formatoEuros(precio.iva) : '…'}</dd>
-            </div>
             <div className={css.total}>
               <dt>Total</dt>
               <dd>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
-                    key={precio?.total ?? 'nada'}
+                    key={conHoras ? 'plan' : (precio?.total ?? 'nada')}
                     initial={{ y: 12, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: -12, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    {precio ? formatoEuros(precio.total) : '…'}
+                    {conHoras ? formatoEuros(0) : precio ? formatoEuros(precio.total) : '…'}
                   </motion.span>
                 </AnimatePresence>
               </dd>
             </div>
           </dl>
+          {plan?.cubre && (
+            <label className={css.usarHoras}>
+              <input
+                type="checkbox"
+                checked={usarHoras}
+                onChange={(e) => setUsarHoras(e.target.checked)}
+              />
+              <span>
+                Usar {horas === 1 ? '1 hora' : `${String(horas).replace('.', ',')} horas`} de mi
+                plan
+                <small>
+                  Te quedan {String(plan.horasDisponibles).replace('.', ',')} h este mes
+                </small>
+              </span>
+            </label>
+          )}
           {disponible === false && (
             <p className={css.aviso}>Esta franja ya no está libre. Elige otra.</p>
           )}
@@ -337,12 +382,16 @@ function Resumen({
           ? 'Reservando…'
           : !usuario && seleccion
             ? 'Entra para reservar'
-            : precio && seleccion
-              ? `Reservar por ${formatoEuros(precio.total)}`
-              : 'Reservar'}
+            : conHoras && seleccion
+              ? 'Reservar con mis horas'
+              : precio && seleccion
+                ? `Reservar por ${formatoEuros(precio.total)}`
+                : 'Reservar'}
       </button>
       <p className={css.letraPequena}>
-        Te guardamos la franja 10 minutos mientras pagas. Cancelación gratis hasta 24 h antes.
+        {conHoras
+          ? 'Sin pago: se descuenta de las horas de tu plan. Si cancelas con más de 24 h, te las devolvemos.'
+          : 'Te guardamos la franja 10 minutos mientras pagas. Cancelación gratis hasta 24 h antes.'}
       </p>
     </aside>
   );
