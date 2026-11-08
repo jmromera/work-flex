@@ -6,6 +6,9 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { ComunModule } from './comun/comun.module.js';
+import { MembresiasModule } from './membresias/membresias.module.js';
+import { ReservasModule } from './reservas/reservas.module.js';
+import { SedesModule } from './sedes/sedes.module.js';
 
 // En producción, la misma app de Nest sirve el build de React (un solo servicio en Render).
 const webDist = join(import.meta.dirname, '..', '..', 'web', 'dist');
@@ -24,6 +27,9 @@ const webDist = join(import.meta.dirname, '..', '..', 'web', 'dist');
       ? [ServeStaticModule.forRoot({ rootPath: webDist, exclude: ['/api/{*ruta}'] })]
       : []),
     ComunModule,
+    SedesModule,
+    MembresiasModule,
+    ReservasModule,
   ],
 })
 export class AppModule {}

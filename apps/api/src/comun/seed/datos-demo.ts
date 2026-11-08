@@ -324,7 +324,7 @@ export async function asegurarActividadDemo(prisma: PrismaClient): Promise<numbe
     const azar = aleatorio(Number(dia.replaceAll('-', '')));
     for (const espacio of espacios) {
       // Más ocupación en salas y por la mañana; un día con aire, nunca vacío.
-      const probabilidad = espacio.tipo === 'SALA' ? 0.75 : espacio.tipo === 'DESPACHO' ? 0.6 : 0.5;
+      const probabilidad = espacio.tipo === 'SALA' ? 0.4 : espacio.tipo === 'DESPACHO' ? 0.35 : 0.3;
       let hora = 8 + Math.floor(azar() * 2);
       while (hora < 19) {
         const duracion =
