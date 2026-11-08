@@ -1,0 +1,332 @@
+// Esquema de datos de WorkFlex (modelo ER del trabajo, docs/diseno/modelo-er.puml).
+// Convención: campos en camelCase en TypeScript y snake_case en PostgreSQL (@map / @@map).
+// Lo que Prisma no sabe modelar (la restricción de exclusión de RNF-02) está en SQL dentro de la migración.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Usuarios y membresías ─────────────
+
+enum Rol {
+  CLIENTE
+  GESTOR
+  ADMIN
+}
+
+model Empresa {
+  id           Int       @id @default(autoincrement())
+  cif          String    @unique
+  razonSocial  String    @map("razon_social")
+  empleados    Usuario[]
+
+  @@map("empresa")
+}
+
+/// Herencia Usuario → Cliente / GestorSede / Administrador en tabla única (discriminador: rol).
+model Usuario {
+  id                   Int       @id @default(autoincrement())
+  nombre               String
+  email                String    @unique
+  passwordHash         String    @map("password_hash")
+  telefono             String?
+  activo               Boolean   @default(true)
+  rol                  Rol       @default(CLIENTE)
+  nif                  String?
+  direccionFacturacion String?   @map("direccion_facturacion")
+  empresaId            Int?      @map("empresa_id")
+  sedeId               Int?      @map("sede_id") // solo gestores
+  creadoEn             DateTime  @default(now()) @map("creado_en") @db.Timestamptz
+
+  empresa              Empresa?  @relation(fields: [empresaId], references: [id])
+  sede                 Sede?     @relation(fields: [sedeId], references: [id])
+  membresias           Membresia[]
+  reservas             Reserva[]
+  accesos              RegistroAcceso[]
+  bloqueos             Bloqueo[]
+  auditorias           Auditoria[]
+  facturas             Factura[]
+
+  @@map("usuario")
+}
+
+model PlanMembresia {
+  id                Int         @id @default(autoincrement())
+  nombre            String      @unique
+  descripcion       String?
+  precioMensual     Decimal     @map("precio_mensual") @db.Decimal(10, 2)
+  horasIncluidas    Int         @map("horas_incluidas")
+  descuentoReservas Decimal     @map("descuento_reservas") @db.Decimal(4, 3) // 0.150 = 15 %
+  accesoTodasSedes  Boolean     @map("acceso_todas_sedes")
+  membresias        Membresia[]
+
+  @@map("plan_membresia")
+}
+
+enum EstadoMembresia {
+  ACTIVA
+  SUSPENDIDA
+  CANCELADA
+  CADUCADA
+}
+
+/// Contratación concreta de un plan (composición, no herencia).
+model Membresia {
+  id              Int             @id @default(autoincrement())
+  usuarioId       Int             @map("usuario_id")
+  planId          Int             @map("plan_id")
+  fechaInicio     DateTime        @map("fecha_inicio") @db.Timestamptz
+  fechaFin        DateTime        @map("fecha_fin") @db.Timestamptz
+  estado          EstadoMembresia @default(ACTIVA)
+  horasConsumidas Decimal         @default(0) @map("horas_consumidas") @db.Decimal(6, 2)
+
+  usuario         Usuario         @relation(fields: [usuarioId], references: [id])
+  plan            PlanMembresia   @relation(fields: [planId], references: [id])
+  pagos           Pago[]
+
+  @@index([usuarioId, estado])
+  @@map("membresia")
+}
+
+// ───────────── Sedes y espacios ─────────────
+
+model Sede {
+  id              Int              @id @default(autoincrement())
+  nombre          String
+  ciudad          String
+  direccion       String
+  descripcion     String?
+  imagen          String? // ruta en /media
+  horarioApertura String           @map("horario_apertura") // "08:00"
+  horarioCierre   String           @map("horario_cierre") // "20:00"
+  zonaHoraria     String           @default("Europe/Madrid") @map("zona_horaria")
+
+  espacios        Espacio[]
+  gestores        Usuario[]
+  accesos         RegistroAcceso[]
+
+  @@map("sede")
+}
+
+enum TipoEspacio {
+  PUESTO
+  DESPACHO
+  SALA
+}
+
+enum EstadoEspacio {
+  OPERATIVO
+  MANTENIMIENTO
+  FUERA_DE_SERVICIO
+}
+
+/// Herencia Espacio → PuestoFlexible / DespachoPrivado / SalaReuniones en tabla única
+/// (discriminador: tipo). EspacioFactory instancia la subclase al leerlo.
+model Espacio {
+  id                     Int           @id @default(autoincrement())
+  sedeId                 Int           @map("sede_id")
+  codigo                 String
+  nombre                 String
+  tipo                   TipoEspacio
+  capacidad              Int
+  precioHora             Decimal       @map("precio_hora") @db.Decimal(10, 2) // IVA incluido
+  estado                 EstadoEspacio @default(OPERATIVO)
+  imagen                 String?
+  // Campos propios de cada subtipo (nulos en los demás)
+  zona                   String? // PuestoFlexible
+  numPuestos             Int?          @map("num_puestos") // DespachoPrivado
+  precioMensual          Decimal?      @map("precio_mensual") @db.Decimal(10, 2) // DespachoPrivado
+  tieneVideoconferencia  Boolean?      @map("tiene_videoconferencia") // SalaReuniones
+
+  sede                   Sede          @relation(fields: [sedeId], references: [id], onDelete: Cascade)
+  equipamiento           EspacioEquipamiento[]
+  reservas               Reserva[]
+  bloqueos               Bloqueo[]
+
+  @@unique([sedeId, codigo])
+  @@map("espacio")
+}
+
+model Equipamiento {
+  id          Int                   @id @default(autoincrement())
+  nombre      String                @unique
+  descripcion String?
+  espacios    EspacioEquipamiento[]
+
+  @@map("equipamiento")
+}
+
+/// Tabla puente N:M (agregación Espacio ◇— Equipamiento).
+model EspacioEquipamiento {
+  espacioId      Int          @map("espacio_id")
+  equipamientoId Int          @map("equipamiento_id")
+  espacio        Espacio      @relation(fields: [espacioId], references: [id], onDelete: Cascade)
+  equipamiento   Equipamiento @relation(fields: [equipamientoId], references: [id], onDelete: Cascade)
+
+  @@id([espacioId, equipamientoId])
+  @@map("espacio_equipamiento")
+}
+
+/// Bloqueo de un espacio por mantenimiento (HU-05).
+model Bloqueo {
+  id         Int      @id @default(autoincrement())
+  espacioId  Int      @map("espacio_id")
+  inicio     DateTime @db.Timestamptz
+  fin        DateTime @db.Timestamptz
+  motivo     String
+  creadoPor  Int?     @map("creado_por")
+
+  espacio    Espacio  @relation(fields: [espacioId], references: [id], onDelete: Cascade)
+  autor      Usuario? @relation(fields: [creadoPor], references: [id])
+
+  @@index([espacioId, inicio])
+  @@map("bloqueo")
+}
+
+// ───────────── Reservas y accesos ─────────────
+
+enum EstadoReserva {
+  PENDIENTE
+  CONFIRMADA
+  EN_CURSO
+  COMPLETADA
+  CANCELADA
+}
+
+/// RNF-02: la migración añade la restricción de exclusión `reserva_sin_solape`
+/// (nunca dos reservas activas solapadas sobre el mismo espacio).
+model Reserva {
+  id           Int           @id @default(autoincrement())
+  clienteId    Int           @map("cliente_id")
+  espacioId    Int           @map("espacio_id")
+  inicio       DateTime      @db.Timestamptz
+  fin          DateTime      @db.Timestamptz
+  estado       EstadoReserva @default(PENDIENTE)
+  importe      Decimal       @db.Decimal(10, 2) // total con IVA
+  horasPlan    Decimal       @default(0) @map("horas_plan") @db.Decimal(6, 2) // horas cubiertas por la membresía
+  codigoAcceso String?       @unique @map("codigo_acceso")
+  expiraEn     DateTime?     @map("expira_en") @db.Timestamptz
+  creadaEn     DateTime      @default(now()) @map("creada_en") @db.Timestamptz
+
+  cliente      Usuario        @relation(fields: [clienteId], references: [id])
+  espacio      Espacio        @relation(fields: [espacioId], references: [id])
+  pagos        Pago[]
+  accesos      RegistroAcceso[]
+
+  @@index([espacioId, inicio])
+  @@index([clienteId, estado])
+  @@map("reserva")
+}
+
+enum MetodoAcceso {
+  QR
+  NFC
+  RECEPCION
+}
+
+model RegistroAcceso {
+  id        Int          @id @default(autoincrement())
+  clienteId Int          @map("cliente_id")
+  sedeId    Int          @map("sede_id")
+  reservaId Int?         @map("reserva_id")
+  entrada   DateTime     @default(now()) @db.Timestamptz
+  salida    DateTime?    @db.Timestamptz
+  metodo    MetodoAcceso
+
+  cliente   Usuario      @relation(fields: [clienteId], references: [id])
+  sede      Sede         @relation(fields: [sedeId], references: [id])
+  reserva   Reserva?     @relation(fields: [reservaId], references: [id])
+
+  @@map("registro_acceso")
+}
+
+// ───────────── Facturación y pagos ─────────────
+
+enum EstadoPago {
+  PENDIENTE
+  COMPLETADO
+  FALLIDO
+  REEMBOLSADO
+}
+
+model Pago {
+  id                 Int        @id @default(autoincrement())
+  reservaId          Int?       @map("reserva_id")
+  membresiaId        Int?       @map("membresia_id")
+  facturaId          Int?       @map("factura_id")
+  importe            Decimal    @db.Decimal(10, 2)
+  estado             EstadoPago @default(PENDIENTE)
+  referenciaPasarela String     @unique @map("referencia_pasarela")
+  fecha              DateTime   @default(now()) @db.Timestamptz
+
+  reserva            Reserva?   @relation(fields: [reservaId], references: [id])
+  membresia          Membresia? @relation(fields: [membresiaId], references: [id])
+  factura            Factura?   @relation(fields: [facturaId], references: [id])
+
+  @@map("pago")
+}
+
+model Factura {
+  id             Int            @id @default(autoincrement())
+  numero         String         @unique // WF-2026-000001
+  clienteId      Int            @map("cliente_id")
+  fechaEmision   DateTime       @default(now()) @map("fecha_emision") @db.Timestamptz
+  baseImponible  Decimal        @map("base_imponible") @db.Decimal(10, 2)
+  iva            Decimal        @db.Decimal(10, 2)
+  total          Decimal        @db.Decimal(10, 2)
+
+  cliente        Usuario        @relation(fields: [clienteId], references: [id])
+  lineas         LineaFactura[]
+  pagos          Pago[]
+
+  @@map("factura")
+}
+
+/// Composición: una factura se compone de líneas (se borran con ella).
+model LineaFactura {
+  id             Int     @id @default(autoincrement())
+  facturaId      Int     @map("factura_id")
+  concepto       String
+  cantidad       Decimal @db.Decimal(8, 2)
+  precioUnitario Decimal @map("precio_unitario") @db.Decimal(10, 2)
+
+  factura        Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+
+  @@map("linea_factura")
+}
+
+// ───────────── Notificaciones y auditoría ─────────────
+
+/// En la demo las notificaciones no se envían: se guardan aquí y en el log.
+model Notificacion {
+  id          Int      @id @default(autoincrement())
+  usuarioId   Int?     @map("usuario_id")
+  tipo        String
+  canal       String   @default("EMAIL")
+  asunto      String
+  cuerpo      String
+  creadaEn    DateTime @default(now()) @map("creada_en") @db.Timestamptz
+
+  @@map("notificacion")
+}
+
+/// RF-17 / RNF-09: quién hizo qué y cuándo.
+model Auditoria {
+  id         Int      @id @default(autoincrement())
+  usuarioId  Int?     @map("usuario_id")
+  accion     String
+  entidad    String
+  entidadId  String?  @map("entidad_id")
+  detalle    Json?    @db.JsonB
+  fecha      DateTime @default(now()) @db.Timestamptz
+
+  usuario    Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([entidad, entidadId])
+  @@map("auditoria")
+}
