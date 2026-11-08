@@ -2,10 +2,13 @@ import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SedesService } from '../sedes/sedes.service.js';
 import { DisponibilidadService } from './disponibilidad.service.js';
+import { Publico } from '../comun/seguridad/seguridad.js';
 import { DisponibilidadQuery, OcupacionQuery } from './dto/disponibilidad.dto.js';
+import { PresupuestoQuery } from './dto/reserva.dto.js';
 
 /** Búsqueda de espacios (paso 1 del caso de uso CU-03 "Reservar un espacio"). */
 @ApiTags('espacios')
+@Publico()
 @Controller('espacios')
 export class EspaciosController {
   constructor(
@@ -29,6 +32,12 @@ export class EspaciosController {
   @ApiOperation({ summary: 'Espacios con hueco libre hoy en cada sede (portada)' })
   resumenHoy() {
     return this.disponibilidad.resumenHoy();
+  }
+
+  @Get(':id/presupuesto')
+  @ApiOperation({ summary: 'Precio y disponibilidad de una franja concreta (desglose en vivo)' })
+  presupuesto(@Param('id', ParseIntPipe) id: number, @Query() q: PresupuestoQuery) {
+    return this.disponibilidad.presupuesto(id, q.fecha, q.desde, q.hasta);
   }
 
   // Va el último: así "disponibilidad", "ocupacion" y "resumen-hoy" no se confunden con un id.

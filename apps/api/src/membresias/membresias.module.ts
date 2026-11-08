@@ -1,6 +1,7 @@
 import { Controller, Get, Injectable, Module } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../comun/prisma/prisma.service.js';
+import { Publico } from '../comun/seguridad/seguridad.js';
 
 /** Planes de membresía (PlanMembresia). La contratación (Membresia) llega en la Fase 3. */
 @Injectable()
@@ -18,6 +19,7 @@ export class MembresiasService {
 }
 
 @ApiTags('membresias')
+@Publico()
 @Controller('planes')
 export class PlanesController {
   constructor(private readonly membresias: MembresiasService) {}

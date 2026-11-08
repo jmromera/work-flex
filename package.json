@@ -20,7 +20,8 @@
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,css}\" \"apps/api/prisma/**/*.ts\"",
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",
-    "db:reset": "npm run db:reset -w apps/api"
+    "db:reset": "npm run db:reset -w apps/api",
+    "test:e2e": "npm run test:e2e -w apps/api"
   },
   "devDependencies": {
     "concurrently": "^10.0.7",

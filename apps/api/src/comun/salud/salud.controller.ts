@@ -1,9 +1,11 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { Publico } from '../seguridad/seguridad.js';
 
 /** GET /api/health: Render lo usa para saber si el servicio está vivo. Comprueba también la base de datos. */
 @ApiTags('salud')
+@Publico()
 @Controller('api/health')
 export class SaludController {
   constructor(private readonly prisma: PrismaService) {}

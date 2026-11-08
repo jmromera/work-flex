@@ -6,7 +6,8 @@ import { AppModule } from './app.module.js';
 import { FiltroErrores } from './comun/errores/filtro-errores.js';
 
 async function arrancar() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: el webhook de pagos verifica la firma HMAC sobre el cuerpo exacto recibido.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   // Todas las rutas de negocio cuelgan de /api/v1; la salud queda en /api/health.
   app.setGlobalPrefix('api/v1', { exclude: ['api/health'] });
