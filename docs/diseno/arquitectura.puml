@@ -1,0 +1,55 @@
+@startuml arquitectura
+skinparam dpi 200
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+title WorkFlex - Arquitectura (monolito modular evolutivo)
+
+package "Clientes" {
+  [App web (SPA)] as WEB
+  [App móvil] as MOV
+  [Panel de administración] as ADM
+}
+
+[API Gateway\n(autenticación JWT, límites, enrutado)] as GW
+
+package "Backend WorkFlex (monolito modular)" {
+  [Módulo Usuarios\ny Membresías] as MU
+  [Módulo Reservas\ny Disponibilidad] as MR
+  [Módulo Pagos\ny Facturación] as MP
+  [Módulo Reportes] as MREP
+  [Módulo Notificaciones] as MN
+}
+
+queue "Cola de eventos" as Q
+database "PostgreSQL" as DB
+database "Caché Redis\n(disponibilidad)" as CACHE
+
+cloud "Servicios externos" {
+  [Pasarela de pagos\n(Stripe / Redsys)] as PAY
+  [Proveedor de identidad\n(OAuth 2.0 / OIDC)] as IDP
+  [Correo / Push] as MAIL
+  [Control de acceso\n(QR / NFC)] as ACC
+}
+
+WEB --> GW : HTTPS / REST
+MOV --> GW : HTTPS / REST
+ADM --> GW : HTTPS / REST
+GW --> MU
+GW --> MR
+GW --> MP
+GW --> MREP
+MR --> CACHE
+MU --> DB
+MR --> DB
+MP --> DB
+MREP --> DB
+MR --> Q : ReservaConfirmada
+MP --> Q : PagoCompletado
+Q --> MN
+Q --> MREP
+MP --> PAY : API REST + webhooks
+GW --> IDP : OAuth 2.0
+MN --> MAIL
+MR --> ACC : códigos de acceso
+@enduml

@@ -1,0 +1,39 @@
+@startsalt wireframe-reserva
+{
+{* <b>WorkFlex | Inicio | Mis reservas | Mi membresía | Facturas | Perfil }
+.
+{+
+  <b>1. Buscar espacio
+  Ciudad    | ^Madrid^
+  Sede      | ^WorkFlex Castellana^
+  Fecha     | "20/10/2026  "
+  Franja    | "10:00" | "12:00"
+  Tipo      | ^Sala de reuniones^
+  [ Buscar ]
+} | {+
+  <b>2. Resultados
+  {#
+   <b>Espacio | <b>Capacidad | <b>Precio | .
+   Sala Atlas | 6 | 25 €/h | [Ver]
+   Sala Delta | 10 | 40 €/h | [Ver]
+   Despacho 3 | 4 | 30 €/h | [Ver]
+  }
+  (X) Lista   () Mapa
+} | {+
+  <b>3. Confirmar y pagar
+  Sala Atlas · 20/10 · 10:00-12:00
+  Equipamiento: proyector, pizarra
+  Subtotal     | 50,00 €
+  Desc. Flex   | -10,00 €
+  <b>Total     | <b>40,00 €
+  [ Pagar con tarjeta ]
+  [ Cancelar ]
+}
+.
+{+
+  <b>4. Reserva confirmada
+  Código QR de acceso: <&grid-four-up> <&grid-four-up>
+  [ Añadir al calendario ] | [ Ver mis reservas ]
+}
+}
+@endsalt

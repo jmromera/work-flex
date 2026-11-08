@@ -1,0 +1,112 @@
+@startuml modelo-er
+skinparam dpi 200
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #DEEAF6
+  BorderColor #1F4E79
+  ArrowColor #333333
+}
+title WorkFlex - Modelo entidad-relación
+
+entity USUARIO {
+  * id : PK
+  --
+  nombre, email, password_hash
+  rol, empresa_id : FK
+}
+entity EMPRESA {
+  * id : PK
+  --
+  cif, razon_social
+}
+entity PLAN_MEMBRESIA {
+  * id : PK
+  --
+  nombre, precio_mensual
+  horas_incluidas, descuento
+}
+entity MEMBRESIA {
+  * id : PK
+  --
+  usuario_id : FK
+  plan_id : FK
+  fecha_inicio, fecha_fin, estado
+}
+entity SEDE {
+  * id : PK
+  --
+  nombre, ciudad, direccion
+  horario, zona_horaria
+}
+entity ESPACIO {
+  * id : PK
+  --
+  sede_id : FK
+  codigo, tipo, capacidad
+  precio_hora, estado
+}
+entity EQUIPAMIENTO {
+  * id : PK
+  --
+  nombre, descripcion
+}
+entity ESPACIO_EQUIPAMIENTO {
+  * espacio_id : PK, FK
+  * equipamiento_id : PK, FK
+}
+entity RESERVA {
+  * id : PK
+  --
+  cliente_id : FK
+  espacio_id : FK
+  inicio, fin, estado, importe
+  codigo_acceso
+}
+entity PAGO {
+  * id : PK
+  --
+  reserva_id : FK (opcional)
+  membresia_id : FK (opcional)
+  factura_id : FK
+  importe, estado, ref_pasarela
+}
+entity FACTURA {
+  * id : PK
+  --
+  cliente_id : FK
+  numero, fecha, total
+}
+entity LINEA_FACTURA {
+  * id : PK
+  --
+  factura_id : FK
+  concepto, cantidad, precio
+}
+entity REGISTRO_ACCESO {
+  * id : PK
+  --
+  cliente_id : FK
+  sede_id : FK
+  reserva_id : FK (opcional)
+  entrada, salida, metodo
+}
+
+EMPRESA |o--o{ USUARIO
+USUARIO ||--o{ MEMBRESIA
+PLAN_MEMBRESIA ||--o{ MEMBRESIA
+USUARIO ||--o{ RESERVA
+SEDE ||--|{ ESPACIO
+ESPACIO ||--o{ RESERVA
+ESPACIO ||--o{ ESPACIO_EQUIPAMIENTO
+EQUIPAMIENTO ||--o{ ESPACIO_EQUIPAMIENTO
+RESERVA |o--o| PAGO
+MEMBRESIA |o--o{ PAGO
+FACTURA ||--|{ PAGO
+USUARIO ||--o{ FACTURA
+FACTURA ||--|{ LINEA_FACTURA
+USUARIO ||--o{ REGISTRO_ACCESO
+SEDE ||--o{ REGISTRO_ACCESO
+RESERVA |o--o{ REGISTRO_ACCESO
+@enduml

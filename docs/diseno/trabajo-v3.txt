@@ -1,0 +1,1060 @@
+Programación II e Ingeniería del Software
+
+TRABAJO ACADÉMICO
+
+Diseño de un Sistema de Gestión de Reservas para Espacios de Coworking
+
+Propuesta de análisis, modelado y arquitectura
+
+Cliente: WorkFlex – Departamento de Innovación y Tecnología
+
+Autor: José Miguel Romera Rodríguez
+
+Curso 2026-2027 · Octubre de 2026
+
+Índice
+
+1. Introducción 1
+
+1.1 Contexto y problema 1
+
+1.2 Objetivos de la solución 1
+
+1.3 Alcance del documento 1
+
+2. Análisis de requisitos 1
+
+2.1 Actores del sistema 1
+
+2.2 Requisitos funcionales 1
+
+2.3 Requisitos no funcionales 1
+
+2.4 Técnicas de captura de requisitos 1
+
+3. Modelo de gestión del proyecto 1
+
+3.1 Comparativa de modelos 1
+
+3.2 Metodología elegida: Scrum 1
+
+3.3 Organización del trabajo 1
+
+4. Modelado UML 1
+
+4.1 Diagrama de clases 1
+
+4.2 Diagrama de casos de uso 1
+
+4.3 Diagrama de secuencia: reservar un espacio 1
+
+5. Modelado conceptual del sistema 1
+
+5.1 Modelo de datos 1
+
+5.2 Jerarquías 1
+
+5.3 Patrones de diseño 1
+
+5.4 Herencia frente a composición 1
+
+6. Diseño de prototipos y mockups 1
+
+6.1 Herramientas y método 1
+
+6.2 Wireframes de la aplicación móvil 1
+
+6.3 Panel de administración de sede 1
+
+6.4 Mapa de navegación 1
+
+6.5 Experiencia de usuario esperada 1
+
+7. Arquitectura del sistema y APIs 1
+
+7.1 Enfoque arquitectónico 1
+
+7.2 Integración con terceros mediante APIs 1
+
+7.3 Endpoints REST principales 1
+
+7.4 Seguridad 1
+
+8. Conclusiones 1
+
+Referencias 1
+
+1. Introducción
+
+1.1 Contexto y problema
+
+WorkFlex gestiona espacios de coworking en varias ciudades. Hoy la
+disponibilidad de puestos, despachos y salas se controla con hojas de
+cálculo, y la comunicación con los clientes se hace por correo
+electrónico. Este modelo provoca tres problemas: errores de
+disponibilidad (dobles reservas o espacios libres que figuran como
+ocupados), sobrecarga administrativa del personal de cada sede y falta
+de trazabilidad sobre quién usa cada espacio y cuándo.
+
+A medida que la red de sedes crece, estos problemas se multiplican: cada
+sede mantiene su propia hoja, no hay una visión conjunta de la ocupación
+y la facturación depende de conciliaciones manuales.
+
+  -----------------------------------------------------------------------
+  Situación actual      Problema               Cómo lo resuelve el
+                                               sistema
+  --------------------- ---------------------- --------------------------
+  Reservas por correo y Dobles reservas,       Calendario centralizado
+  hoja de cálculo       información            con disponibilidad en
+                        desactualizada         tiempo real y control de
+                                               solapamientos
+
+  Altas y cobros        Carga administrativa y Membresías, cobros
+  manuales              errores de facturación recurrentes y facturas
+                                               automáticas
+
+  Sin registro de       No se conoce el uso    Acceso con QR y registro
+  accesos               real de las sedes      de cada entrada y salida
+
+  Datos dispersos por   Imposible comparar     Reportes y estadísticas de
+  sede                  ocupación              ocupación e ingresos
+  -----------------------------------------------------------------------
+
+Tabla 1. Situación actual frente a la solución propuesta.
+
+1.2 Objetivos de la solución
+
+Se propone el diseño de una plataforma digital centralizada, accesible
+desde web y móvil, con los siguientes objetivos:
+
+-   O1. Permitir reservar espacios de trabajo en cualquier sede, con
+    disponibilidad en tiempo real y sin solapamientos.
+
+-   O2. Gestionar membresías y controlar el acceso a las instalaciones
+    según el tipo de usuario y su plan.
+
+-   O3. Automatizar la facturación y el cobro en línea de forma segura.
+
+-   O4. Ofrecer reportes y estadísticas de ocupación que ayuden a la
+    dirección a tomar decisiones.
+
+1.3 Alcance del documento
+
+Este documento recoge la propuesta de diseño, sin implementación en
+código: análisis de requisitos, metodología de trabajo, modelado UML,
+modelo conceptual con sus patrones de diseño, estrategia de prototipado
+y arquitectura con su estrategia de APIs. Cada decisión se justifica a
+partir de las necesidades del cliente, y las cifras que aparecen
+(tiempos de respuesta, disponibilidad) son objetivos de diseño, no
+resultados medidos.
+
+2. Análisis de requisitos
+
+2.1 Actores del sistema
+
+  -----------------------------------------------------------------------
+  Actor              Descripción
+  ------------------ ----------------------------------------------------
+  Cliente            Persona que reserva y utiliza los espacios, con o
+                     sin membresía.
+
+  Cliente empresa    Cliente que gestiona un plan corporativo para varios
+                     empleados.
+
+  Gestor de sede     Personal que opera el día a día de una sede
+                     concreta.
+
+  Administrador      Dirección o departamento de Innovación; gestiona la
+                     plataforma global.
+
+  Sistemas externos  Pasarela de pagos, proveedor de identidad, control
+                     de acceso y servicio de correo.
+  -----------------------------------------------------------------------
+
+Tabla 2. Actores del sistema.
+
+2.2 Requisitos funcionales
+
+Los requisitos funcionales describen qué debe hacer el sistema. Se
+agrupan por módulo y se priorizan con la técnica MoSCoW (Must, Should,
+Could, Won't), que sirve también para decidir qué entra en el producto
+mínimo viable.
+
+  -------------------------------------------------------------------------------
+  ID      Módulo           Requisito                                  Prioridad
+  ------- ---------------- ------------------------------------------ -----------
+  RF-01   Usuarios         Registro, inicio de sesión (email o cuenta Must
+                           de Google/Microsoft) y recuperación de     
+                           contraseña.                                
+
+  RF-02   Usuarios         Gestión del perfil, de los datos de        Should
+                           facturación y de cuentas de empresa con    
+                           varios empleados.                          
+
+  RF-03   Membresías       Contratar, renovar, cambiar o cancelar una Must
+                           membresía (por horas, bono, mensual,       
+                           corporativa).                              
+
+  RF-04   Membresías       Aplicar las reglas del plan: horas         Must
+                           incluidas, sedes permitidas y descuentos.  
+
+  RF-05   Reservas         Buscar espacios por ciudad, sede, fecha,   Must
+                           franja, tipo, capacidad y equipamiento.    
+
+  RF-06   Reservas         Crear reservas de puestos, despachos y     Must
+                           salas, impidiendo solapamientos.           
+
+  RF-07   Reservas         Modificar y cancelar reservas aplicando la Must
+                           política de cancelación.                   
+
+  RF-08   Reservas         Reservas recurrentes y lista de espera     Could
+                           cuando un espacio está completo.           
+
+  RF-09   Accesos          Generar un código QR de acceso válido solo Must
+                           durante la reserva o la membresía.         
+
+  RF-10   Accesos          Registrar entradas y salidas para la       Should
+                           trazabilidad del uso.                      
+
+  RF-11   Pagos            Calcular el precio según tarifa, plan y    Must
+                           descuentos.                                
+
+  RF-12   Pagos            Pago en línea mediante pasarela externa,   Must
+                           cobros recurrentes y reembolsos.           
+
+  RF-13   Facturación      Emitir facturas, permitir descargarlas y   Must
+                           facturación mensual consolidada para       
+                           empresas.                                  
+
+  RF-14   Notificaciones   Confirmaciones, recordatorios y avisos de  Should
+                           cambios por correo y notificación push.    
+
+  RF-15   Administración   Alta, baja y configuración de sedes,       Must
+                           espacios, tarifas, horarios y bloqueos por 
+                           mantenimiento.                             
+
+  RF-16   Reportes         Panel de ocupación por sede, tipo de       Must
+                           espacio y franja; ingresos; exportación a  
+                           CSV/PDF.                                   
+
+  RF-17   Auditoría        Registrar quién hizo qué y cuándo sobre    Should
+                           reservas, pagos y configuración.           
+  -------------------------------------------------------------------------------
+
+Tabla 3. Requisitos funcionales priorizados con MoSCoW.
+
+2.3 Requisitos no funcionales
+
+Los requisitos no funcionales fijan cómo debe comportarse el sistema. Se
+expresan con criterios medibles para poder comprobarlos en las pruebas
+de aceptación.
+
+  -------------------------------------------------------------------------------
+  ID       Categoría              Requisito y criterio de aceptación
+  -------- ---------------------- -----------------------------------------------
+  RNF-01   Rendimiento            La búsqueda de disponibilidad responde en menos
+                                  de 2 s en el 95 % de las peticiones.
+
+  RNF-02   Consistencia           Nunca puede haber dos reservas confirmadas
+                                  solapadas sobre el mismo espacio.
+
+  RNF-03   Escalabilidad          Añadir sedes o ciudades no requiere cambios de
+                                  código; el sistema puede escalar añadiendo
+                                  servidores.
+
+  RNF-04   Disponibilidad         Disponibilidad mínima del 99,5 % mensual.
+
+  RNF-05   Seguridad              Inicio de sesión con OAuth 2.0 / OpenID
+                                  Connect, contraseñas cifradas con hash, roles y
+                                  permisos, y doble factor de autenticación para
+                                  administradores.
+
+  RNF-06   Seguridad de pagos     Los datos de tarjeta nunca se guardan en
+                                  WorkFlex; los gestiona la pasarela
+                                  (cumplimiento PCI DSS).
+
+  RNF-07   Privacidad             Cumplimiento del RGPD: consentimiento, derecho
+                                  de supresión y datos personales cifrados en
+                                  tránsito (HTTPS) y en reposo.
+
+  RNF-08   Usabilidad             Una reserva se completa en 3 pasos o menos;
+                                  interfaz responsive y accesible (WCAG 2.1 AA).
+
+  RNF-09   Trazabilidad           Se audita toda creación o cambio de reservas,
+                                  pagos y accesos.
+
+  RNF-10   Mantenibilidad         Arquitectura modular, pruebas automatizadas y
+                                  API documentada con OpenAPI.
+
+  RNF-11   Internacionalización   Varios idiomas y la zona horaria de cada sede.
+  -------------------------------------------------------------------------------
+
+Tabla 4. Requisitos no funcionales.
+
+2.4 Técnicas de captura de requisitos
+
+Se combinan varias técnicas, porque cada una aporta información distinta
+y así se reduce el riesgo de requisitos incompletos o ambiguos:
+
+-   Entrevistas con la dirección, el departamento de Innovación, los
+    gestores de sede y contabilidad, para conocer los objetivos de
+    negocio y los problemas actuales.
+
+-   Análisis de la documentación existente: las hojas de cálculo y los
+    correos muestran qué datos maneja realmente la empresa y qué errores
+    son más frecuentes.
+
+-   Observación directa de la recepción de una sede durante una jornada,
+    para detectar tareas repetitivas que conviene automatizar.
+
+-   Encuestas a clientes actuales para priorizar funcionalidades
+    (reserva desde el móvil, acceso con QR, factura a empresa).
+
+-   Historias de usuario con criterios de aceptación, que alimentan el
+    Product Backlog.
+
+-   Casos de uso para formalizar los flujos principales (apartado 4.2) y
+    prototipos validados con usuarios (apartado 6).
+
+Las historias de usuario se escriben con el formato «Como… quiero…
+para…» y sus criterios de aceptación con el formato «Dado… cuando…
+entonces…», que después se puede convertir directamente en pruebas.
+
+  -----------------------------------------------------------------------
+  ID      Historia de usuario             Criterio de aceptación
+  ------- ------------------------------- -------------------------------
+  HU-01   Como cliente, quiero buscar     Dado un cliente autenticado,
+          espacios libres por sede y      cuando filtra por sede y fecha,
+          fecha para reservar donde y     entonces ve solo espacios
+          cuando lo necesito.             libres con su precio.
+
+  HU-02   Como cliente, quiero reservar y Dado un espacio libre, cuando
+          pagar en un único flujo para no confirma y el pago se autoriza,
+          tener que llamar a recepción.   entonces la reserva queda
+                                          confirmada y recibe el QR.
+
+  HU-03   Como cliente con plan Flex,     Dado que la sala está libre de
+          quiero reservar una sala en     10:00 a 12:00, cuando la
+          otra ciudad para trabajar       reserva, entonces se aplica el
+          cuando viajo.                   descuento de su plan.
+
+  HU-04   Como cliente, quiero cancelar   Dada una reserva con más de 24
+          una reserva para recuperar mi   h de antelación, cuando la
+          dinero si cambian mis planes.   cancela, entonces se libera el
+                                          espacio y se reembolsa el
+                                          importe.
+
+  HU-05   Como gestor de sede, quiero     Dado un bloqueo creado, cuando
+          bloquear un espacio por         un usuario busca en esa franja,
+          mantenimiento para evitar       entonces el espacio no aparece
+          reservas que no se pueden       como disponible.
+          atender.                        
+
+  HU-06   Como responsable de empresa,    Dado el cierre de mes, cuando
+          quiero una factura mensual de   se emite la factura, entonces
+          todos mis empleados para        incluye todas las reservas del
+          simplificar la contabilidad.    mes de la cuenta corporativa.
+
+  HU-07   Como director, quiero ver la    Dado un rango de fechas, cuando
+          ocupación por sede y franja     abre el panel, entonces ve el
+          para decidir dónde abrir nuevos porcentaje de ocupación por
+          espacios.                       sede y puede exportarlo.
+  -----------------------------------------------------------------------
+
+Tabla 5. Historias de usuario representativas.
+
+3. Modelo de gestión del proyecto
+
+3.1 Comparativa de modelos
+
+Para elegir la metodología se compararon los modelos tradicionales
+(cascada e incremental) con los ágiles (Scrum y Kanban), teniendo en
+cuenta las características del proyecto WorkFlex:
+
+  --------------------------------------------------------------------------
+  Criterio        Cascada       Incremental   Scrum          Kanban
+  --------------- ------------- ------------- -------------- ---------------
+  Requisitos      Se fijan al   Aceptable     Se repriorizan Cambio continuo
+  cambiantes      inicio                      cada sprint    
+
+  Participación   Al inicio y   En cada       Continua       Media
+  del cliente     al final      entrega                      
+
+  Primera versión Al final      Tras el       Tras pocos     Flujo continuo
+  usable                        primer        sprints        
+                                incremento                   
+
+  Gestión del     Tardía        Media         Temprana       Buena, sin
+  riesgo                                                     hitos fijos
+
+  Adecuado para   Poco          Sí            Mucho          Mejor para
+  un producto                                                mantenimiento
+  nuevo                                                      
+  --------------------------------------------------------------------------
+
+Tabla 6. Comparativa de modelos de gestión del proyecto.
+
+3.2 Metodología elegida: Scrum
+
+Se propone Scrum como marco principal, complementado con un tablero
+Kanban cuando el sistema esté en funcionamiento. La elección se
+justifica por la naturaleza del proyecto:
+
+-   Requisitos que van a evolucionar. WorkFlex parte de procesos
+    manuales y muchas necesidades (tipos de membresía, políticas de
+    cancelación, reportes) se concretarán al ver el producto
+    funcionando. Un modelo en cascada congelaría requisitos que con
+    seguridad van a cambiar.
+
+-   Valor temprano. El cliente sufre hoy dobles reservas. Con Scrum se
+    puede poner en marcha un producto mínimo de reservas en pocos
+    sprints y sustituir las hojas de cálculo poco a poco, sede a sede.
+
+-   Validación continua. En cada Sprint Review participan el
+    departamento de Innovación y gestores de sede, lo que asegura que el
+    sistema responde a la operación real.
+
+-   Incertidumbre en las integraciones. Pagos y control de acceso
+    dependen de terceros; los sprints cortos permiten probar pronto y
+    corregir el rumbo.
+
+-   Paso a mantenimiento. Una vez lanzado, las mejoras e incidencias se
+    gestionan mejor con Kanban, como un flujo continuo de tareas.
+
+El modelo incremental sería una alternativa razonable, pero Scrum añade
+lo que este proyecto necesita: participación continua del cliente y
+capacidad para cambiar prioridades en cada iteración.
+
+3.3 Organización del trabajo
+
+-   Roles: Product Owner (persona del departamento de Innovación de
+    WorkFlex), Scrum Master y un equipo de desarrollo de 5 a 7 personas
+    (backend, frontend, móvil y pruebas).
+
+-   Eventos: sprints de 2 semanas con Sprint Planning, Daily Scrum,
+    Sprint Review con el cliente y Retrospectiva.
+
+-   Artefactos: Product Backlog priorizado con MoSCoW, Sprint Backlog e
+    incremento entregable.
+
+-   Definición de Hecho: una historia está terminada cuando el código
+    está revisado, las pruebas pasan y la documentación de la API está
+    actualizada.
+
+-   Herramientas: Jira o Trello para el backlog y el tablero, y Git para
+    el control de versiones.
+
+  -------------------------------------------------------------------------
+  Release             Sprints   Contenido principal
+  ------------------- --------- -------------------------------------------
+  R0 · Fundamentos    1–2       Arquitectura base, inicio de sesión, sedes
+                                y espacios, prototipos validados.
+
+  R1 · Producto       3–6       Búsqueda, disponibilidad en tiempo real,
+  mínimo                        reserva, cancelación y avisos por correo.
+
+  R2 · Membresías y   7–10      Planes, pasarela de pago, facturas y código
+  pagos                         QR de acceso.
+
+  R3 · Reportes y     11–13     Panel de ocupación e ingresos, cuentas
+  empresas                      corporativas y exportaciones.
+
+  R4 · Mejora         14+       Reservas recurrentes, lista de espera;
+  continua                      gestión con Kanban.
+  -------------------------------------------------------------------------
+
+Tabla 7. Plan preliminar de releases, revisable en cada Sprint Review.
+
+4. Modelado UML
+
+El sistema se modela con tres vistas complementarias: la estructura
+estática del dominio (diagrama de clases), la funcionalidad que se
+ofrece a cada actor (diagrama de casos de uso) y el comportamiento
+dinámico del proceso más importante, la reserva de un espacio (diagrama
+de secuencia). Los diagramas siguen la notación UML 2.5.
+
+4.1 Diagrama de clases
+
+El modelo se organiza en cuatro paquetes que corresponden a las áreas
+funcionales pedidas por WorkFlex. El diagrama completo se muestra en la
+página siguiente.
+
+-   Usuarios y membresías. Usuario es una clase abstracta de la que
+    heredan Cliente, GestorSede y Administrador. Un cliente puede
+    pertenecer a una Empresa. La Membresia es la contratación concreta
+    de un PlanMembresia, lo que permite cambiar de plan y conservar el
+    historial.
+
+-   Sedes y espacios. Una Sede contiene sus espacios por composición: un
+    espacio no existe fuera de su sede. Espacio es abstracta y declara
+    calcularPrecio(), que cada subclase implementa a su manera
+    (polimorfismo). El Equipamiento se asocia por agregación, porque
+    existe por sí mismo y puede moverse entre espacios.
+
+-   Reservas y accesos. Reserva une un cliente con un espacio en un
+    intervalo de tiempo y aplica la regla de no solapamiento con
+    seSolapaCon(). RegistroAcceso guarda cada entrada y salida, lo que
+    aporta la trazabilidad que hoy falta.
+
+-   Facturación y pagos. Pago usa la interfaz MetodoPago, que cada
+    pasarela implementa. La Factura se compone de LineaFactura.
+
+Las enumeraciones (EstadoReserva, EstadoPago, EstadoMembresia,
+EstadoEspacio, MetodoAcceso) documentan los ciclos de vida y limitan los
+valores posibles.
+
+[]Figura 1. Diagrama de clases del dominio de WorkFlex.
+
+4.2 Diagrama de casos de uso
+
+[]
+
+Figura 2. Diagrama de casos de uso.
+
+Los actores principales son el cliente, el cliente empresa (que hereda
+todo lo del cliente y además gestiona empleados), el gestor de sede y el
+administrador. Los actores secundarios son los sistemas externos con los
+que se comunica la plataforma: pasarela de pagos, proveedor de identidad
+y control de acceso.
+
+Las relaciones «include» indican un comportamiento que siempre se
+ejecuta y las «extend» uno opcional que solo ocurre bajo una condición:
+
+-   Reservar espacio incluye Verificar disponibilidad y Pagar; a su vez,
+    Pagar incluye Generar factura.
+
+-   Apuntarse a lista de espera extiende Reservar espacio, solo si no
+    hay hueco libre.
+
+-   Aplicar descuento de membresía extiende Pagar, solo si el cliente
+    tiene una membresía vigente.
+
+La especificación textual del caso de uso principal detalla el flujo que
+después se refleja en el diagrama de secuencia:
+
+  -----------------------------------------------------------------------
+  Elemento          CU-03 Reservar espacio
+  ----------------- -----------------------------------------------------
+  Actor principal   Cliente (y, por herencia, cliente empresa).
+
+  Actores           Pasarela de pagos, servicio de notificaciones.
+  secundarios       
+
+  Precondición      El cliente ha iniciado sesión y tiene una membresía
+                    vigente o un medio de pago válido.
+
+  Flujo principal   1. Busca por sede, fecha, franja y tipo. 2. El
+                    sistema muestra los espacios libres con su precio. 3.
+                    El cliente elige un espacio y confirma. 4. El sistema
+                    vuelve a comprobar la disponibilidad y crea la
+                    reserva como PENDIENTE. 5. El cliente paga. 6. La
+                    reserva pasa a CONFIRMADA. 7. El sistema genera la
+                    factura y envía el QR de acceso.
+
+  Flujos            4a. El espacio se acaba de ocupar: se proponen
+  alternativos      alternativas o la lista de espera. 5a. Pago
+                    rechazado: la reserva se cancela y el espacio se
+                    libera. 5b. La reserva está cubierta por las horas
+                    del plan: no se pide pago.
+
+  Postcondición     Reserva confirmada, espacio no disponible para otros,
+                    factura emitida y QR activo.
+  -----------------------------------------------------------------------
+
+Tabla 8. Especificación del caso de uso «Reservar espacio».
+
+4.3 Diagrama de secuencia: reservar un espacio
+
+El diagrama (página siguiente) sigue la arquitectura por capas del
+apartado 7: interfaz, controlador, servicio, repositorio y base de
+datos. Los aspectos más importantes son:
+
+-   Doble comprobación de disponibilidad justo antes de guardar, porque
+    otro usuario puede haber reservado el mismo espacio entre la
+    búsqueda y la confirmación. Junto con una transacción en la base de
+    datos, esto evita las dobles reservas (RNF-02).
+
+-   Fragmento alt [espacio disponible / ya ocupado]: en el segundo caso
+    se responde con un error 409 Conflict y se ofrecen alternativas.
+
+-   Fragmento opt [cliente con membresía vigente]: se aplica el
+    descuento del plan.
+
+-   La reserva queda PENDIENTE durante 10 minutos mientras se paga en la
+    pasarela externa, que avisa del resultado al sistema. WorkFlex nunca
+    ve los datos de la tarjeta.
+
+-   Fragmento alt [pago aceptado / rechazado]: la reserva pasa a
+    CONFIRMADA (con factura y QR) o a CANCELADA, y el espacio queda
+    libre.
+
+-   La notificación se envía como mensaje asíncrono, de modo que si el
+    correo falla la reserva no se ve afectada.
+
+[]
+
+Figura 3. Diagrama de secuencia del proceso de reserva.
+
+5. Modelado conceptual del sistema
+
+5.1 Modelo de datos
+
+El diagrama de clases se traduce a un modelo relacional. Se elige una
+base de datos relacional (PostgreSQL) porque reservas y pagos necesitan
+transacciones y restricciones de integridad fuertes para evitar dobles
+reservas.
+
+[]
+
+Figura 4. Modelo entidad-relación (notación pata de gallo).
+
+  -----------------------------------------------------------------------
+  Tabla                     Claves y relaciones principales
+  ------------------------- ---------------------------------------------
+  usuario                   PK id; rol (CLIENTE, GESTOR, ADMIN); FK
+                            empresa_id opcional
+
+  empresa                   PK id; cif único
+
+  plan_membresia /          PK id; membresia con FK usuario_id y FK
+  membresia                 plan_id
+
+  sede / espacio            PK id; espacio con FK sede_id y columna tipo
+                            (PUESTO, DESPACHO, SALA)
+
+  equipamiento /            Tabla intermedia que resuelve la relación N:M
+  espacio_equipamiento      
+
+  reserva                   PK id; FK cliente_id y FK espacio_id;
+                            restricción de no solapamiento
+
+  pago                      PK id; FK reserva_id o membresia_id; FK
+                            factura_id
+
+  factura / linea_factura   PK id; linea_factura con FK factura_id
+
+  registro_acceso           PK id; FK cliente_id, FK sede_id y FK
+                            reserva_id opcional
+  -----------------------------------------------------------------------
+
+Tabla 9. Tablas principales del modelo de datos.
+
+Para la herencia de Espacio se usa una tabla única con columna de tipo:
+las subclases comparten casi todos sus atributos y así la consulta más
+frecuente, la búsqueda de disponibilidad, no necesita uniones entre
+tablas. La regla de no solapamiento se garantiza en la propia base de
+datos con una restricción de exclusión sobre el rango de fechas de un
+mismo espacio, de forma que ni siquiera un error de programación podría
+crear una doble reserva.
+
+5.2 Jerarquías
+
+-   Usuario → Cliente, GestorSede, Administrador. Comparten identidad y
+    autenticación, pero cada rol tiene operaciones propias.
+
+-   Espacio → PuestoFlexible, DespachoPrivado, SalaReuniones. Todos se
+    reservan igual; cada subtipo calcula su precio a su manera.
+
+-   MetodoPago (interfaz) → implementaciones para tarjeta, PayPal o
+    Bizum a través de la pasarela.
+
+5.3 Patrones de diseño
+
+Los patrones se eligen porque resuelven problemas concretos del dominio,
+no por sí mismos:
+
+  ------------------------------------------------------------------------
+  Patrón         Dónde se aplica              Por qué
+  -------------- ---------------------------- ----------------------------
+  MVC / capas    Estructura general:          Separa presentación, lógica
+                 controladores, servicios y   de negocio y datos
+                 repositorios                 
+
+  Factory Method Creación del tipo concreto   Añadir tipos nuevos sin
+                 de Espacio o de Notificación tocar el código que los usa
+
+  Strategy       Cálculo de precio y política Las reglas comerciales
+                 de cancelación               cambian y se pueden
+                                              intercambiar según el plan
+
+  State          Ciclo de vida de la Reserva  Cada estado define qué
+                                              transiciones son válidas (no
+                                              se cancela una reserva ya
+                                              finalizada)
+
+  Observer       Al confirmar una reserva:    Desacopla el evento de sus
+                 notificar, facturar y        consecuencias
+                 actualizar estadísticas      
+
+  Adapter        Pasarelas de pago y sistemas Unifica APIs externas bajo
+                 de acceso                    una interfaz propia
+
+  Repository     Acceso a datos de cada       Aísla la lógica de negocio
+                 entidad                      de la base de datos y
+                                              facilita las pruebas
+
+  Singleton      Configuración global y       Una única instancia
+                 conexión a la base de datos  compartida; se gestiona con
+                                              inyección de dependencias
+                                              para que sea fácil de probar
+  ------------------------------------------------------------------------
+
+Tabla 10. Patrones de diseño empleados.
+
+5.4 Herencia frente a composición
+
+El diseño sigue el principio «favorecer la composición sobre la
+herencia», y reserva la herencia para relaciones «es un» estables en las
+que una subclase puede usarse en cualquier lugar donde se espera la
+clase padre (principio de sustitución de Liskov):
+
+-   Herencia en Usuario y Espacio: un despacho es siempre un espacio y
+    se puede buscar, reservar y calcular su disponibilidad igual que
+    cualquier otro. La jerarquía tiene un solo nivel, por lo que el
+    acoplamiento es bajo.
+
+-   Composición para el equipamiento: un espacio tiene equipamiento.
+    Usar herencia daría lugar a clases como SalaConProyectorYPizarra,
+    una combinación imposible de mantener.
+
+-   Composición para la membresía: un cliente tiene una membresía. Si
+    los planes fueran subclases de Cliente, cambiar de plan obligaría a
+    recrear el objeto.
+
+-   Estrategias de precio compuestas en lugar de heredadas, para poder
+    combinarlas (tarifa base + descuento del plan + tarifa corporativa).
+
+Como alternativa, los roles también podrían modelarse por composición
+(un usuario con una lista de roles), lo que permitiría que un gestor de
+sede fuera además cliente. Se descarta en esta versión por simplicidad,
+pero el diseño lo admite.
+
+6. Diseño de prototipos y mockups
+
+6.1 Herramientas y método
+
+El prototipado sigue un enfoque de diseño centrado en el usuario en tres
+niveles de detalle. Cada nivel se valida antes de pasar al siguiente,
+para corregir los errores de concepto cuando todavía es barato:
+
+-   Baja fidelidad: bocetos en papel en un taller con clientes y
+    gestores de sede. Los wireframes de este apartado corresponden a
+    este nivel, ya digitalizados.
+
+-   Media fidelidad: wireframes navegables en Figma o Balsamiq que
+    conectan las pantallas del flujo de reserva.
+
+-   Alta fidelidad: prototipo interactivo en Figma con los colores, la
+    tipografía y los componentes de WorkFlex, probado con 5 a 8 usuarios
+    en cada iteración.
+
+Para saber si el diseño funciona se fijan unos objetivos de validación:
+que al menos el 90 % de los usuarios consiga reservar una sala sin
+ayuda, que tarde menos de un minuto y que la puntuación en el
+cuestionario de usabilidad SUS sea de 75 o más.
+
+6.2 Wireframes de la aplicación móvil
+
+La aplicación móvil es el canal prioritario, porque gran parte del uso
+se hará al llegar a la sede o de camino. La figura muestra el flujo
+principal del cliente; las flechas indican la navegación entre
+pantallas.
+
+[]
+
+Figura 5. Wireframes del flujo de reserva en la app móvil: (1) búsqueda,
+(2) resultados, (3) detalle y franja, (4) pago y confirmación con QR.
+
+6.3 Panel de administración de sede
+
+Para el gestor de sede se propone un panel web de escritorio que reúne
+los indicadores del día, la ocupación por franja horaria, un mapa de la
+planta con el estado de cada espacio y la lista de próximas reservas con
+acciones rápidas.
+
+[]
+
+Figura 6. Wireframe del panel web de administración de sede.
+
+6.4 Mapa de navegación
+
+La navegación del cliente se organiza en cuatro secciones accesibles
+desde la barra inferior de la app: Inicio (búsqueda y próximas
+reservas), Reservas (historial, modificación y cancelación), Plan
+(membresía, horas consumidas y facturas) y Perfil (datos personales,
+empresa, medios de pago y notificaciones). Cualquier reserva se completa
+en tres pasos desde Inicio: buscar, elegir franja y pagar, lo que cumple
+el requisito RNF-08.
+
+6.5 Experiencia de usuario esperada
+
+-   Rapidez: el usuario habitual reserva en menos de un minuto. La app
+    recuerda la última sede utilizada y el tipo de espacio preferido, y
+    permite repetir una reserva anterior con un toque.
+
+-   Interfaz mobile-first: se diseña primero para el móvil y después se
+    adapta a la web, con los mismos componentes en ambos canales.
+
+-   QR accesible desde la aplicación: el código de acceso aparece en la
+    pantalla de inicio junto a la próxima reserva, sin tener que
+    buscarlo en el correo.
+
+-   Transparencia: el precio final, con impuestos y descuentos del plan,
+    se muestra antes de confirmar.
+
+-   Mensajes de error que proponen alternativas: si una franja se ocupa
+    durante el proceso, se sugieren espacios u horas cercanas en lugar
+    de un error genérico.
+
+-   Accesibilidad: buen contraste, botones de tamaño suficiente para el
+    dedo, compatibilidad con lectores de pantalla y navegación con
+    teclado (WCAG 2.1 AA).
+
+7. Arquitectura del sistema y APIs
+
+7.1 Enfoque arquitectónico
+
+  ------------------------------------------------------------------------
+  Criterio           Monolito       Microservicios   Monolito modular
+                                                     (propuesta)
+  ------------------ -------------- ---------------- ---------------------
+  Complejidad        Baja           Alta             Baja-media
+  inicial                                            
+
+  Tiempo hasta el    Corto          Largo            Corto
+  producto mínimo                                    
+
+  Escalabilidad      Toda la        Por servicio     Global; se puede
+                     aplicación a                    separar por módulo
+                     la vez                          
+
+  Consistencia de    Sencilla       Compleja (datos  Sencilla: una sola
+  las reservas                      repartidos)      base de datos
+
+  Coste de operación Bajo           Alto             Bajo
+
+  Adecuado para un   Sí             No               Sí
+  equipo pequeño                                     
+  ------------------------------------------------------------------------
+
+Tabla 11. Comparativa de estilos arquitectónicos.
+
+Aunque los microservicios ofrecen ventajas en términos de escalabilidad,
+su adopción aumenta significativamente la complejidad del desarrollo y
+del despliegue. Como WorkFlex parte de un producto inexistente y será
+desarrollado por un equipo reducido, se propone un monolito modular con
+una separación clara de responsabilidades. Esta solución permite una
+implementación más rápida y deja abierto el paso a microservicios en el
+futuro si el volumen de negocio lo requiere.
+
+El sistema se divide en módulos (Usuarios y Membresías, Reservas, Pagos
+y Facturación, Reportes y Notificaciones) que solo se comunican a través
+de interfaces internas. Si más adelante un módulo necesita escalar por
+separado, por ejemplo Reservas por el volumen de tráfico o Reportes por
+sus consultas pesadas, se puede extraer como servicio independiente sin
+rehacer el diseño.
+
+[]
+
+Figura 7. Arquitectura propuesta: monolito modular evolutivo.
+
+-   API Gateway: punto de entrada único para la web, la app y el panel;
+    comprueba la identidad del usuario y limita el número de peticiones.
+
+-   Base de datos relacional y caché: PostgreSQL para los datos y una
+    caché para acelerar las consultas de disponibilidad (RNF-01).
+
+-   Comunicación basada en eventos: para desacoplar los módulos de
+    reservas, pagos y notificaciones se utilizará comunicación basada en
+    eventos. De esta forma, las acciones secundarias, como el envío de
+    correos o la generación de informes, no afectan al rendimiento del
+    proceso principal de reserva.
+
+-   Despliegue en la nube con contenedores, para poder añadir servidores
+    cuando crezca la demanda.
+
+7.2 Integración con terceros mediante APIs
+
+Se propone usar APIs de terceros para las funciones que no son el núcleo
+del negocio de WorkFlex y que tienen una alta exigencia de seguridad o
+regulación:
+
+  ---------------------------------------------------------------------------
+  Necesidad        Solución                Justificación
+  ---------------- ----------------------- ----------------------------------
+  Pagos            Stripe, Redsys o PayPal No se guardan tarjetas (PCI DSS);
+                                           los cobros recurrentes, los
+                                           reembolsos y la autenticación
+                                           reforzada del banco ya están
+                                           resueltos
+
+  Autenticación    OAuth 2.0 / OpenID      Seguridad probada, inicio de
+                   Connect (Google,        sesión con cuentas de empresa y
+                   Microsoft o Keycloak)   menos contraseñas que custodiar
+
+  Reportes         Motor propio con        La dirección puede crear sus
+                   exportación, o una      propios cuadros de mando sin
+                   herramienta de BI       desarrollos adicionales
+                   (Metabase, Power BI)    
+
+  Notificaciones   Servicio de correo y de Entrega fiable sin mantener
+                   notificaciones push     infraestructura propia
+
+  Control de       API o SDK del           El módulo de accesos actúa como
+  acceso           fabricante de tornos y  adaptador entre ellos y la
+                   cerraduras              plataforma
+  ---------------------------------------------------------------------------
+
+Tabla 12. APIs de terceros propuestas.
+
+El riesgo de depender de un proveedor se reduce con el patrón Adapter:
+la plataforma se comunica con una interfaz propia, y cambiar de
+proveedor solo afecta al adaptador.
+
+7.3 Endpoints REST principales
+
+La plataforma expone una API REST propia, documentada con OpenAPI, que
+usan la web, la app y el panel de administración. Convenciones: recursos
+en plural, formato JSON, versión en la URL (/api/v1), paginación en los
+listados y códigos HTTP estándar.
+
+  -------------------------------------------------------------------------------------
+  Método   Endpoint                           Descripción                 Rol
+  -------- ---------------------------------- --------------------------- -------------
+  POST     /api/v1/auth/login                 Inicia sesión y devuelve un Público
+                                              token                       
+
+  GET      /api/v1/sedes?ciudad={ciudad}      Lista las sedes             Público
+
+  GET      /api/v1/sedes/{id}/espacios        Espacios de una sede        Público
+
+  GET      /api/v1/espacios/disponibilidad    Espacios libres por sede,   Cliente
+                                              fecha, franja y tipo        
+
+  POST     /api/v1/reservas                   Crea una reserva (201, o    Cliente
+                                              409 si ya está ocupado)     
+
+  GET      /api/v1/reservas?estado={estado}   Reservas del usuario        Cliente
+
+  PATCH    /api/v1/reservas/{id}              Modifica una reserva        Cliente
+
+  DELETE   /api/v1/reservas/{id}              Cancela una reserva         Cliente
+
+  GET      /api/v1/planes                     Planes de membresía         Público
+                                              disponibles                 
+
+  POST     /api/v1/membresias                 Contrata o cambia de plan   Cliente
+
+  POST     /api/v1/pagos                      Inicia el pago en la        Cliente
+                                              pasarela                    
+
+  POST     /api/v1/pagos/webhook              Recibe la confirmación de   Pasarela
+                                              la pasarela                 
+
+  GET      /api/v1/facturas/{id}/pdf          Descarga una factura        Cliente
+
+  POST     /api/v1/accesos/validar            Valida un código QR en el   Dispositivo
+                                              lector de la sede           
+
+  POST     /api/v1/espacios/{id}/bloqueos     Bloquea un espacio por      Gestor
+                                              mantenimiento               
+
+  GET      /api/v1/reportes/ocupacion         Ocupación por sede y        Admin.
+                                              periodo                     
+  -------------------------------------------------------------------------------------
+
+Tabla 13. Endpoints clave de la API REST.
+
+Ejemplo de creación de una reserva:
+
+  POST /api/v1/reservas
+
+  { "espacioId": 1024, "inicio": "2026-10-13T10:00", "fin":
+  "2026-10-13T12:00" }
+
+  201 Created → { "id": 88231, "estado": "PENDIENTE", "importe": 50.00 }
+
+  409 Conflict → { "error": "Franja ocupada", "alternativas": [1031,
+  1040] }
+
+7.4 Seguridad
+
+-   Identidad y permisos: inicio de sesión con OpenID Connect y tokens
+    de corta duración; cada endpoint comprueba el rol del usuario
+    (cliente, gestor o administrador). Los administradores usan doble
+    factor de autenticación.
+
+-   Comunicaciones cifradas: todo el tráfico va por HTTPS y los datos
+    personales se guardan cifrados (RNF-07).
+
+-   Pagos: la tarjeta se introduce directamente en la pasarela; WorkFlex
+    solo guarda la referencia del pago (RNF-06).
+
+-   Protección de la API: límite de peticiones por usuario y validación
+    de todos los datos de entrada.
+
+-   Auditoría: las acciones sensibles quedan registradas con usuario,
+    fecha y cambio realizado (RF-17).
+
+8. Conclusiones
+
+El diseño propuesto permite a WorkFlex sustituir un modelo de gestión
+basado en hojas de cálculo y correos electrónicos por una plataforma
+centralizada capaz de gestionar reservas, membresías, accesos y
+facturación. La solución planteada reduce errores, mejora la experiencia
+de los usuarios y proporciona información útil para la toma de
+decisiones. Además, el uso de una arquitectura modular, patrones de
+diseño y metodologías ágiles permite que el sistema evolucione de forma
+gradual sin comprometer su mantenibilidad futura.
+
+La siguiente matriz resume cómo cada objetivo del cliente se traduce en
+requisitos y en elementos concretos del diseño:
+
+  -----------------------------------------------------------------------
+  Objetivo del       Requisitos          Elementos de diseño
+  cliente                                
+  ------------------ ------------------- --------------------------------
+  O1. Reservar en    RF-05 a RF-08,      CU-03, diagrama de secuencia,
+  cualquier sede     RNF-01, RNF-02      módulo de Reservas, endpoints de
+                                         disponibilidad y reservas
+
+  O2. Membresías y   RF-03, RF-04,       Membresia, PlanMembresia,
+  accesos            RF-09, RF-10        RegistroAcceso, código QR,
+                                         módulo de Usuarios y Membresías
+
+  O3. Facturación y  RF-11 a RF-13,      Pago, Factura, patrón Adapter,
+  pagos en línea     RNF-06              pasarela externa y webhook
+
+  O4. Reportes y     RF-16, RNF-09       Módulo de Reportes, panel de
+  estadísticas                           administración, endpoint de
+                                         ocupación
+  -----------------------------------------------------------------------
+
+Tabla 14. Matriz de trazabilidad entre objetivos, requisitos y diseño.
+
+Como siguientes pasos se plantea validar los wireframes con usuarios
+reales al inicio del proyecto, probar la integración con la pasarela de
+pago y el control de accesos, y refinar el Product Backlog para el
+primer release.
+
+Referencias
+
+Beck, K. et al. (2001). Manifiesto por el Desarrollo Ágil de Software.
+agilemanifesto.org.
+
+Fowler, M. (2002). Patterns of Enterprise Application Architecture.
+Addison-Wesley.
+
+Gamma, E., Helm, R., Johnson, R. y Vlissides, J. (1994). Design
+Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley.
+
+Newman, S. (2021). Building Microservices (2.ª ed.). O'Reilly Media.
+
+Object Management Group (2017). Unified Modeling Language (UML), versión
+2.5.1.
+
+Schwaber, K. y Sutherland, J. (2020). La Guía de Scrum. scrumguides.org.
+
+Sommerville, I. (2016). Software Engineering (10.ª ed.). Pearson.
+
+W3C (2018). Web Content Accessibility Guidelines (WCAG) 2.1.
