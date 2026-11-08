@@ -1,0 +1,51 @@
+.pagina {
+  display: grid;
+  gap: 1.1rem;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 3.5rem) var(--gutter) 3rem;
+}
+
+.pagina h1 {
+  margin: 0;
+  font-size: var(--t-xl);
+}
+
+.info {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+  color: var(--cafe);
+}
+
+.info h1 {
+  color: var(--texto);
+}
+
+.codigo {
+  margin: 0;
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--texto);
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.error {
+  color: var(--terracota);
+}
+
+.boton {
+  justify-self: start;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radio-sm);
+  background: var(--cafe);
+  color: var(--lino);
+  font-weight: 600;
+  text-decoration: none;
+}

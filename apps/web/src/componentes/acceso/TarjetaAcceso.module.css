@@ -1,0 +1,85 @@
+.tarjeta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+  gap: 1rem;
+  padding: 1.3rem 1.4rem;
+  border-radius: var(--radio-lg);
+  border: 2px solid;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.valido {
+  border-color: var(--salvia);
+}
+
+.rechazo {
+  border-color: var(--terracota);
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  color: var(--lino);
+}
+
+.valido .icono {
+  background: var(--salvia);
+}
+
+.rechazo .icono {
+  background: var(--terracota);
+}
+
+.tarjeta h2 {
+  margin: 0.2rem 0 0.3rem;
+  font-size: var(--t-xl);
+}
+
+.motivo {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+  color: var(--terracota);
+}
+
+.datos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+}
+
+.datos > div {
+  display: flex;
+  gap: 0.6rem;
+  font-size: var(--t-sm);
+}
+
+.datos dt {
+  flex: none;
+  width: clamp(5.5rem, 30%, 8.5rem);
+  color: var(--texto-suave);
+}
+
+.datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dia {
+  display: inline-block;
+}
+
+.dia::first-letter {
+  text-transform: uppercase;
+}
+
+.codigo {
+  margin: 0.5rem 0 0;
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
+}

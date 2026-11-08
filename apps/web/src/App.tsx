@@ -12,6 +12,10 @@ const ReservaDetalle = lazy(() => import('./paginas/reservas/ReservaDetalle'));
 const Pasarela = lazy(() => import('./paginas/pasarela/Pasarela'));
 const Plan = lazy(() => import('./paginas/plan/Plan'));
 const Perfil = lazy(() => import('./paginas/perfil/Perfil'));
+const Panel = lazy(() => import('./paginas/panel/Panel'));
+const Validar = lazy(() => import('./paginas/validar/Validar'));
+const Reportes = lazy(() => import('./paginas/reportes/Reportes'));
+const Acceso = lazy(() => import('./paginas/acceso/Acceso'));
 const Proximamente = lazy(() => import('./paginas/proximamente/Proximamente'));
 
 export function App() {
@@ -26,6 +30,10 @@ export function App() {
         <Route path="reservas/:id" element={<ReservaDetalle />} />
         <Route path="plan" element={<Plan />} />
         <Route path="perfil" element={<Perfil />} />
+        <Route path="panel" element={<Panel />} />
+        <Route path="panel/validar" element={<Validar />} />
+        <Route path="reportes" element={<Reportes />} />
+        <Route path="acceso/:codigo" element={<Acceso />} />
         <Route path="*" element={<Proximamente />} />
       </Route>
       {/* La pasarela simula una web externa: sin la cabecera ni el pie de WorkFlex. */}

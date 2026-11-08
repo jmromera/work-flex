@@ -93,6 +93,15 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 - **Renovación mensual automática** (`Membresia.renovar()`, tarea diaria y al arrancar): en la demo la cuota se da por cobrada; mantiene vivas las membresías de demo hasta enero de 2027.
 - **Facturas en PDF** con pdfkit, generadas al vuelo (nunca en disco).
 
+### Decisiones de la Fase 4
+
+- **Regla de acceso como función pura** (`accesos/regla-acceso.ts`): se puede entrar desde 15 minutos antes del inicio hasta el fin, solo si la reserva está pagada y es de la sede del gestor. Validar dos veces el mismo QR no duplica la entrada ("Ya había entrado").
+- **El QR lleva a `/acceso/WF-XXXXXXXX`**: si lo abre el personal se valida al momento; si lo abre otra persona solo se explica qué es, sin datos de la reserva. En el mostrador también se puede escanear con la cámara (`BarcodeDetector`) o escribir el código.
+- **Bloqueos por mantenimiento**: se rechazan con 409 si pisan reservas activas; el presupuesto de disponibilidad ya los excluía.
+- **Reportes** calculados en la API (máximo 92 días) y exportables a CSV con BOM y `;` para que Excel en español lo abra bien.
+- **Gráficos**: una serie por gráfico con un solo color de datos validado (cobre `#B8702F` sobre lino), sin doble eje, con tooltip y tabla "Ver los datos" para accesibilidad.
+- **Seed con 30 días de historial** y entradas registradas, para que paneles y reportes tengan datos desde el primer arranque.
+
 ## 4. Módulos de la API y dónde se ve cada patrón
 
 ```

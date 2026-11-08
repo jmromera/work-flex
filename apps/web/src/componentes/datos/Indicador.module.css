@@ -1,0 +1,27 @@
+.indicador {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-sm);
+}
+
+.etiqueta {
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.valor {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+.detalle {
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}

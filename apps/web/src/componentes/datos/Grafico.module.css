@@ -1,0 +1,61 @@
+.grafico {
+  margin: 0;
+  padding: 1rem 1.1rem 0.8rem;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-sm);
+  min-width: 0;
+}
+
+.titulo {
+  margin-bottom: 0.75rem;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+.tooltip {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radio-sm);
+  background: var(--espresso);
+  color: var(--lino);
+  font-size: var(--t-xs);
+  box-shadow: var(--sombra);
+}
+
+.tooltip strong {
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla {
+  margin-top: 0.5rem;
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.tabla summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.tabla table {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla td:last-child,
+.tabla th:last-child {
+  text-align: right;
+}
