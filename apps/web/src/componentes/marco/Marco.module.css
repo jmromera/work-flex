@@ -86,6 +86,17 @@
   opacity: 1;
 }
 
+.nav button.entrar {
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.usuario {
+  font-weight: 600;
+}
+
 .nav .entrar:hover {
   text-decoration: none;
   background: var(--espresso);

@@ -77,6 +77,14 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 
 ---
 
+### Decisiones de la Fase 2
+
+- **Cambiar de hora** (PATCH) solo permite una franja de la misma duración: así el precio no cambia y no hay que cobrar ni devolver diferencias.
+- **Pasarela simulada**: guarda sus intenciones de pago en memoria, como un sistema externo. Si el servidor se reinicia a mitad de un pago, la reserva caduca a los 10 minutos y el espacio se libera.
+- **Interbloqueos**: con muchas reservas simultáneas, PostgreSQL puede abortar una transacción por interbloqueo (40P01). Se trata igual que la restricción de exclusión: 409 "Franja ocupada".
+- **Transiciones entre páginas**: solo fundido de entrada. Con animación de salida, la página saliente seguía montada viendo la URL nueva y redirigía por su cuenta (p. ej. al entrar o al salir de la sesión).
+- La regla 3 pasos (RNF-08): 1) buscar en Inicio, 2) elegir espacio, 3) elegir franja y reservar; el pago ocurre en la pasarela externa.
+
 ## 4. Módulos de la API y dónde se ve cada patrón
 
 ```

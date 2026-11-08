@@ -29,6 +29,7 @@ export const usePlanes = () =>
 export const useEspaciosDeSede = (sedeId: number) =>
   useQuery({
     queryKey: ['sedes', sedeId, 'espacios'],
+    enabled: sedeId > 0,
     queryFn: () => pedir<Espacio[]>(`/api/v1/sedes/${sedeId}/espacios`),
     staleTime: 10 * 60_000,
   });
@@ -43,6 +44,7 @@ export const useResumenHoy = () =>
 export const useOcupacion = (sedeId: number, fecha: string) =>
   useQuery({
     queryKey: ['ocupacion', sedeId, fecha],
+    enabled: sedeId > 0,
     queryFn: () =>
       pedir<OcupacionDia>(`/api/v1/espacios/ocupacion?sedeId=${sedeId}&fecha=${fecha}`),
   });

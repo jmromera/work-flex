@@ -1,0 +1,258 @@
+.pagina {
+  width: min(100%, var(--ancho-max));
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 3rem;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+  text-decoration: none;
+}
+
+.volver:hover {
+  color: var(--cafe);
+}
+
+.columnas {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 960px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+.foto {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radio-lg);
+  overflow: hidden;
+  background: var(--borde);
+  box-shadow: var(--sombra);
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cabecera {
+  margin: 1.4rem 0 1rem;
+}
+
+.tipo {
+  margin: 0 0 0.2rem;
+  color: var(--roble);
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.cabecera h1 {
+  font-size: var(--t-2xl);
+  margin-bottom: 0.4rem;
+}
+
+.sede {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--t-sm);
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.datos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: var(--t-sm);
+}
+
+.franjas {
+  padding: 1.25rem;
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+  box-shadow: var(--sombra-sm);
+}
+
+.franjasCabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.franjasCabecera h2 {
+  font-size: var(--t-lg);
+  margin: 0;
+}
+
+.dia {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.dia input {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--lino);
+}
+
+.fechaLarga {
+  margin: 0.2rem 0 1rem;
+  color: var(--texto-suave);
+  font-size: var(--t-sm);
+}
+
+.fechaLarga::first-letter {
+  text-transform: uppercase;
+}
+
+.rejillaCargando {
+  height: 6.6rem;
+  border-radius: var(--radio-sm);
+  background: #efe4d6;
+}
+
+/* Resumen: en móvil va debajo de la rejilla (si fuera fijo, la taparía); en escritorio, fijo a la derecha */
+.resumen {
+  padding: 1.25rem 1.3rem;
+  border-radius: var(--radio-lg);
+  background: var(--textura-lino), var(--lino);
+  box-shadow: var(--sombra-lg);
+}
+
+@media (min-width: 960px) {
+  .resumen {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.resumenTitulo {
+  font-size: var(--t-lg);
+  margin-bottom: 0.6rem;
+}
+
+.pista {
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+  font-size: var(--t-sm);
+}
+
+.franjaElegida {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+}
+
+.franjaElegida span {
+  margin-left: auto;
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.desglose {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.desglose > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--t-sm);
+  overflow: hidden;
+}
+
+.desglose dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.descuento {
+  color: var(--salvia);
+  font-weight: 600;
+}
+
+.total {
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--borde);
+  align-items: baseline;
+}
+
+.total dt {
+  font-weight: 600;
+}
+
+.total dd {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-weight: 600;
+}
+
+.aviso {
+  margin: 0 0 0.75rem;
+  color: var(--terracota);
+  font-size: var(--t-sm);
+}
+
+.reservar {
+  width: 100%;
+  min-height: 3.1rem;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: var(--cafe);
+  color: var(--lino);
+  font-size: var(--t-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--rapido);
+}
+
+.reservar:hover:not(:disabled) {
+  background: var(--nogal);
+}
+
+.reservar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.letraPequena {
+  margin: 0.7rem 0 0;
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}

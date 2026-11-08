@@ -5,6 +5,11 @@ import { Marco } from './componentes/marco/Marco';
 // Cada pantalla se carga bajo demanda (React.lazy): GSAP y Lenis solo viajan con la portada.
 const Portada = lazy(() => import('./paginas/portada/Portada'));
 const Resultados = lazy(() => import('./paginas/resultados/Resultados'));
+const DetalleEspacio = lazy(() => import('./paginas/espacio/DetalleEspacio'));
+const Entrar = lazy(() => import('./paginas/entrar/Entrar'));
+const MisReservas = lazy(() => import('./paginas/reservas/MisReservas'));
+const ReservaDetalle = lazy(() => import('./paginas/reservas/ReservaDetalle'));
+const Pasarela = lazy(() => import('./paginas/pasarela/Pasarela'));
 const Proximamente = lazy(() => import('./paginas/proximamente/Proximamente'));
 
 export function App() {
@@ -13,8 +18,14 @@ export function App() {
       <Route element={<Marco />}>
         <Route index element={<Portada />} />
         <Route path="buscar" element={<Resultados />} />
+        <Route path="espacios/:id" element={<DetalleEspacio />} />
+        <Route path="entrar" element={<Entrar />} />
+        <Route path="reservas" element={<MisReservas />} />
+        <Route path="reservas/:id" element={<ReservaDetalle />} />
         <Route path="*" element={<Proximamente />} />
       </Route>
+      {/* La pasarela simula una web externa: sin la cabecera ni el pie de WorkFlex. */}
+      <Route path="pasarela/:referencia" element={<Pasarela />} />
     </Routes>
   );
 }

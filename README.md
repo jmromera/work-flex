@@ -2,7 +2,17 @@
 
 Demo de **WorkFlex**, la plataforma de reservas de espacios de coworking diseñada en el trabajo académico de Programación II e Ingeniería del Software. Se publicará en **https://work-flex.es**.
 
-> En construcción. El plan por fases y las decisiones técnicas están en [PLAN.md](PLAN.md).
+> En construcción (hechas las fases 0, 1 y 2 de [PLAN.md](PLAN.md)): portada, búsqueda, reserva con pago simulado y QR, y "Mis reservas".
+
+## Probar el flujo de reserva
+
+1. Abre http://localhost:5180, busca un espacio y entra en uno de los resultados.
+2. Elige una franja en la rejilla (verde: libre; rayado: ocupado). El precio se recalcula al momento.
+3. Pulsa "Reservar": si no has entrado, usa una de las cuentas de demo (botones en la pantalla de entrar).
+4. En la pasarela simulada, "Pagar" confirma la reserva y muestra el ticket con el QR; "Simular rechazo" la cancela y libera el espacio.
+5. En "Mis reservas" puedes ver el QR, cambiar la hora (misma duración) o cancelar (reembolso completo con más de 24 h).
+
+Para ver el 409 con alternativas: deja una franja elegida, resérvala desde otra cuenta (u otra pestaña) y pulsa "Reservar" en la primera.
 
 ## Arrancar en local
 
@@ -35,7 +45,8 @@ Todos con la contraseña `Demo1234!` (es una demo).
 
 | Comando | Qué hace |
 |---|---|
-| `npm test` | Pruebas de la API (Vitest) |
+| `npm test` | Pruebas unitarias de la API (Vitest): precios, estados de la reserva, política de cancelación |
+| `npm run test:e2e` | Pruebas de integración con PostgreSQL real (Testcontainers, necesita Docker): no solapamiento y peticiones simultáneas |
 | `npm run lint` | oxlint en las dos apps |
 | `npm run build` | Compila la web y la API (la API sirve la web en producción) |
 | `npm run db:reset` | Borra la base, vuelve a migrar y carga los datos de demo |

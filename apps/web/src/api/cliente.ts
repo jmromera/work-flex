@@ -13,6 +13,15 @@ export class ErrorApi extends Error {
   }
 }
 
+export function leerToken(): string | null {
+  try {
+    const valor = localStorage.getItem('workflex.token');
+    return valor ? (JSON.parse(valor) as string) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const token = leerToken();
   const res = await fetch(ruta, {
@@ -30,10 +39,10 @@ export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promis
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
-function leerToken(): string | null {
-  try {
-    return localStorage.getItem('workflex.token');
-  } catch {
-    return null;
-  }
+/** Descarga un recurso protegido (p. ej. el QR) y devuelve su texto. */
+export async function pedirTexto(ruta: string): Promise<string> {
+  const token = leerToken();
+  const res = await fetch(ruta, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new ErrorApi(res.status, { error: res.statusText });
+  return res.text();
 }
