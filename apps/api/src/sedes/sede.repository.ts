@@ -19,6 +19,16 @@ export interface Intervalo {
   fin: Date;
 }
 
+export interface Bloqueo extends Intervalo {
+  id: number;
+  motivo: string;
+}
+
+export interface NuevoBloqueo extends Intervalo {
+  motivo: string;
+  creadoPor: number;
+}
+
 /**
  * Patrón Repository: el servicio depende de esta clase abstracta (hace de interfaz y de token
  * de inyección), no de Prisma. Si mañana cambiamos de ORM, solo cambia la implementación.
@@ -29,6 +39,11 @@ export abstract class SedeRepository {
   abstract listarEspacios(filtro: FiltroEspacios): Promise<Espacio[]>;
   abstract buscarEspacio(id: number): Promise<Espacio | null>;
   abstract bloqueosEntre(espacioIds: number[], desde: Date, hasta: Date): Promise<Intervalo[]>;
+  abstract crearBloqueo(datos: NuevoBloqueo): Promise<Bloqueo>;
+  abstract buscarBloqueo(id: number): Promise<Bloqueo | null>;
+  abstract eliminarBloqueo(id: number): Promise<void>;
+  /** Bloqueos que terminan después de `desde` (vigentes o futuros) en los espacios dados. */
+  abstract bloqueosDesde(espacioIds: number[], desde: Date): Promise<Bloqueo[]>;
 }
 
 const conEquipamiento = {
@@ -80,6 +95,32 @@ export class PrismaSedeRepository extends SedeRepository {
     return this.prisma.bloqueo.findMany({
       where: { espacioId: { in: espacioIds }, inicio: { lt: hasta }, fin: { gt: desde } },
       select: { espacioId: true, inicio: true, fin: true },
+    });
+  }
+
+  crearBloqueo(datos: NuevoBloqueo): Promise<Bloqueo> {
+    return this.prisma.bloqueo.create({
+      data: datos,
+      select: { id: true, espacioId: true, inicio: true, fin: true, motivo: true },
+    });
+  }
+
+  buscarBloqueo(id: number): Promise<Bloqueo | null> {
+    return this.prisma.bloqueo.findUnique({
+      where: { id },
+      select: { id: true, espacioId: true, inicio: true, fin: true, motivo: true },
+    });
+  }
+
+  async eliminarBloqueo(id: number) {
+    await this.prisma.bloqueo.delete({ where: { id } });
+  }
+
+  bloqueosDesde(espacioIds: number[], desde: Date): Promise<Bloqueo[]> {
+    return this.prisma.bloqueo.findMany({
+      where: { espacioId: { in: espacioIds }, fin: { gt: desde } },
+      select: { id: true, espacioId: true, inicio: true, fin: true, motivo: true },
+      orderBy: { inicio: 'asc' },
     });
   }
 

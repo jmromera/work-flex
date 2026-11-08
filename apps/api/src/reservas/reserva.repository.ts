@@ -23,6 +23,7 @@ export interface VistaReserva {
   espacio: { id: number; nombre: string; tipo: string; imagen: string | null };
   sede: { id: number; nombre: string; ciudad: string; direccion: string; zonaHoraria: string };
   facturaId: number | null;
+  cliente: { id: number; nombre: string };
 }
 
 /** Patrón Repository del agregado Reserva. El servicio depende de esta abstracción, no de Prisma. */
@@ -38,6 +39,8 @@ export abstract class ReservaRepository {
   abstract buscarPorId(id: number): Promise<Reserva | null>;
   abstract guardar(reserva: Reserva): Promise<void>;
   abstract vista(id: number): Promise<VistaReserva | null>;
+  /** Reserva a partir del código de su QR de acceso. */
+  abstract vistaPorCodigo(codigo: string): Promise<VistaReserva | null>;
   abstract listarDeCliente(clienteId: number, estados?: NombreEstado[]): Promise<VistaReserva[]>;
   /** Reservas a las que la tarea programada tiene que cambiar de estado. */
   abstract paraActualizar(ahora: Date): Promise<Reserva[]>;
@@ -47,6 +50,7 @@ export abstract class ReservaRepository {
 
 const incluirVista = {
   espacio: { include: { sede: true } },
+  cliente: { select: { id: true, nombre: true } },
   pagos: { select: { facturaId: true }, where: { facturaId: { not: null } }, take: 1 },
 } satisfies Prisma.ReservaInclude;
 
@@ -116,6 +120,14 @@ export class PrismaReservaRepository extends ReservaRepository {
     return fila ? this.aVista(fila) : null;
   }
 
+  async vistaPorCodigo(codigo: string): Promise<VistaReserva | null> {
+    const fila = await this.bd.reserva.findUnique({
+      where: { codigoAcceso: codigo },
+      include: incluirVista,
+    });
+    return fila ? this.aVista(fila) : null;
+  }
+
   async listarDeCliente(clienteId: number, estados?: NombreEstado[]): Promise<VistaReserva[]> {
     const filas = await this.bd.reserva.findMany({
       where: { clienteId, estado: estados ? { in: estados } : undefined },
@@ -167,6 +179,7 @@ export class PrismaReservaRepository extends ReservaRepository {
         zonaHoraria: espacio.sede.zonaHoraria,
       },
       facturaId: f.pagos[0]?.facturaId ?? null,
+      cliente: f.cliente,
     };
   }
 }

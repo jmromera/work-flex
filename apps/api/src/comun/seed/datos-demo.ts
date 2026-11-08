@@ -9,6 +9,8 @@ import { fechaEnZona, fechaLocal, sumarDias } from '../fechas.js';
  */
 
 export const PASSWORD_DEMO = 'Demo1234!';
+/** Días hacia atrás con actividad de demo (para que los reportes tengan historia). */
+const DIAS_HISTORIAL = 30;
 const ZONA = 'Europe/Madrid';
 
 type EspacioSemilla = {
@@ -296,7 +298,8 @@ export async function sembrarDatosDemo(prisma: PrismaClient): Promise<void> {
 }
 
 /**
- * Asegura que hay reservas de demo entre ayer y dentro de 6 días. Es idempotente:
+ * Asegura que hay reservas de demo de los últimos 30 días y los 6 próximos (los reportes
+ * necesitan historial). Es idempotente:
  * solo rellena los días que aún no tienen actividad. Se llama al arrancar y cada noche,
  * para que la demo no se quede "vacía" con el paso de las semanas.
  */
@@ -312,7 +315,7 @@ export async function asegurarActividadDemo(prisma: PrismaClient): Promise<numbe
   const hoy = fechaLocal(ahora, ZONA);
   let creadas = 0;
 
-  for (let d = -1; d <= 6; d++) {
+  for (let d = -DIAS_HISTORIAL; d <= 6; d++) {
     const dia = sumarDias(hoy, d);
     const desde = fechaEnZona(dia, '00:00', ZONA);
     const hasta = fechaEnZona(sumarDias(dia, 1), '00:00', ZONA);
@@ -339,9 +342,10 @@ export async function asegurarActividadDemo(prisma: PrismaClient): Promise<numbe
               : inicio <= ahora
                 ? EstadoReserva.EN_CURSO
                 : EstadoReserva.CONFIRMADA;
-          await prisma.reserva.create({
+          const clienteId = relleno[Math.floor(azar() * relleno.length)].id;
+          const nueva = await prisma.reserva.create({
             data: {
-              clienteId: relleno[Math.floor(azar() * relleno.length)].id,
+              clienteId,
               espacioId: espacio.id,
               inicio,
               fin: finFecha,
@@ -350,6 +354,18 @@ export async function asegurarActividadDemo(prisma: PrismaClient): Promise<numbe
               codigoAcceso: codigoAcceso(),
             },
           });
+          // Casi todos los que reservan acaban viniendo: su entrada queda registrada (panel y reportes).
+          if (inicio <= ahora && azar() < 0.88) {
+            await prisma.registroAcceso.create({
+              data: {
+                clienteId,
+                sedeId: espacio.sedeId,
+                reservaId: nueva.id,
+                metodo: azar() < 0.8 ? 'QR' : 'RECEPCION',
+                entrada: new Date(inicio.getTime() + Math.floor(azar() * 12) * 60_000),
+              },
+            });
+          }
           creadas++;
         }
         hora = fin + Math.floor(azar() * 2);
