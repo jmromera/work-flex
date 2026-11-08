@@ -1,0 +1,79 @@
+@startuml casos-de-uso
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FDFDFD
+  BorderColor #34495E
+}
+skinparam actorStyle awesome
+title WorkFlex - Diagrama de casos de uso
+
+actor "Cliente" as C
+actor "Cliente empresa" as CE
+actor "Gestor de sede" as G
+actor "Administrador" as A
+
+actor "Pasarela de pagos" as PP <<sistema>>
+actor "Proveedor de identidad" as PI <<sistema>>
+actor "Sistema de control\nde acceso" as SA <<sistema>>
+
+C <|-- CE
+
+rectangle "Plataforma WorkFlex" {
+  usecase "Registrarse" as UC1
+  usecase "Iniciar sesión" as UC2
+  usecase "Buscar disponibilidad" as UC3
+  usecase "Reservar espacio" as UC4
+  usecase "Verificar disponibilidad" as UC5
+  usecase "Apuntarse a lista\nde espera" as UC6
+  usecase "Cancelar / modificar\nreserva" as UC7
+  usecase "Pagar" as UC8
+  usecase "Aplicar descuento\nde membresía" as UC9
+  usecase "Generar factura" as UC10
+  usecase "Gestionar membresía" as UC11
+  usecase "Consultar facturas" as UC12
+  usecase "Hacer check-in" as UC13
+  usecase "Gestionar empleados\ny bono corporativo" as UC14
+
+  usecase "Gestionar espacios\nde la sede" as UC15
+  usecase "Ver reservas del día" as UC16
+  usecase "Ver ocupación de la sede" as UC17
+
+  usecase "Gestionar sedes" as UC18
+  usecase "Gestionar planes y tarifas" as UC19
+  usecase "Gestionar usuarios y roles" as UC20
+  usecase "Generar reportes\ny estadísticas" as UC21
+}
+
+C --> UC1
+C --> UC2
+C --> UC3
+C --> UC4
+C --> UC7
+C --> UC11
+C --> UC12
+C --> UC13
+CE --> UC14
+
+G --> UC15
+G --> UC16
+G --> UC17
+
+A --> UC18
+A --> UC19
+A --> UC20
+A --> UC21
+
+UC4 .> UC5 : <<include>>
+UC4 .> UC8 : <<include>>
+UC6 .> UC4 : <<extend>>\n(sin hueco libre)
+UC8 .> UC10 : <<include>>
+UC9 .> UC8 : <<extend>>\n(si tiene membresía)
+UC11 .> UC8 : <<include>>
+UC17 .> UC21 : <<include>>
+
+UC2 --> PI
+UC8 --> PP
+UC13 --> SA
+@enduml
