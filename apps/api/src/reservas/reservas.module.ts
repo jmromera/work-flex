@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MembresiasModule } from '../membresias/membresias.module.js';
 import { SedesModule } from '../sedes/sedes.module.js';
+import { BloqueosController } from './bloqueos.controller.js';
 import { DisponibilidadService } from './disponibilidad.service.js';
 import { EspaciosController } from './espacios.controller.js';
 import { CalculadoraPrecio } from './precios/calculadora-precio.js';
@@ -15,7 +16,7 @@ import { ReservasTareas } from './reservas.tareas.js';
  */
 @Module({
   imports: [SedesModule, MembresiasModule],
-  controllers: [EspaciosController, ReservasController],
+  controllers: [EspaciosController, ReservasController, BloqueosController],
   providers: [
     ReservasService,
     ReservasTareas,

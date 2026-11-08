@@ -219,6 +219,20 @@ export class ReservasService {
     return { ...vista, cancelacion: politicaPara(reserva).descripcion };
   }
 
+  /** Para el módulo de accesos: la reserva de un código QR (o null si no existe). */
+  porCodigo(codigo: string) {
+    return this.repo.vistaPorCodigo(codigo.trim().toUpperCase());
+  }
+
+  /** Entrada registrada en recepción: si la franja ya ha empezado, la reserva pasa a EN_CURSO. */
+  async registrarEntrada(reservaId: number, ahora = new Date()) {
+    const reserva = await this.obtener(reservaId);
+    if (reserva.nombreEstado === 'CONFIRMADA' && reserva.haEmpezado(ahora)) {
+      reserva.iniciar();
+      await this.repo.guardar(reserva);
+    }
+  }
+
   /** Para el módulo de pagos: reserva del cliente que todavía está pendiente de pago. */
   async pendienteDePago(clienteId: number, reservaId: number) {
     const reserva = await this.obtenerDelCliente(clienteId, reservaId);

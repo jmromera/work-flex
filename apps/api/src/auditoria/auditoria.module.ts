@@ -31,6 +31,11 @@ export class AuditoriaListener {
     return this.registrar(d.clienteId, `RESERVA_CANCELADA_${d.motivo}`, 'reserva', d.reservaId, d);
   }
 
+  @OnEvent('acceso.registrado', { async: true })
+  acceso(d: { registroId: number; reservaId: number; gestorId: number }) {
+    return this.registrar(d.gestorId, 'ACCESO_REGISTRADO', 'registro_acceso', d.registroId, d);
+  }
+
   @OnEvent(EVENTOS.pagoCompletado, { async: true })
   pagoCompletado(d: Omit<EventoPago, 'clienteId'>) {
     return this.registrar(null, 'PAGO_COMPLETADO', 'pago', d.pagoId, d);

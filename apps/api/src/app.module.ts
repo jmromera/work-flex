@@ -7,11 +7,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { AccesosModule } from './accesos/accesos.module.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { ComunModule } from './comun/comun.module.js';
 import { GuardSeguridad } from './comun/seguridad/seguridad.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { MembresiasModule } from './membresias/membresias.module.js';
 import { ReservasModule } from './reservas/reservas.module.js';
@@ -48,6 +50,8 @@ const webDist = join(import.meta.dirname, '..', '..', 'web', 'dist');
     MembresiasModule,
     ReservasModule,
     PagosModule,
+    AccesosModule,
+    ReportesModule,
     NotificacionesModule,
     AuditoriaModule,
   ],
