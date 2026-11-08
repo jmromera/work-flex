@@ -18,7 +18,7 @@ ffmpeg -loglevel error -f concat -safe 0 -i "$TMP/lista.txt" -an -c:v libx264 -c
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TMP/todo.mp4")
 FPS=$(python -c "print($N/$DUR)")
 rm -rf "$DESTINO"; mkdir -p "$DESTINO/grande" "$DESTINO/movil"
-ffmpeg -loglevel error -i "$TMP/todo.mp4" -vf "fps=$FPS,scale=1280:-2:flags=lanczos" -frames:v "$N" -c:v libwebp -quality 55 "$DESTINO/grande/%03d.webp"
+ffmpeg -loglevel error -i "$TMP/todo.mp4" -vf "fps=$FPS,scale=1280:-2:flags=lanczos" -frames:v "$N" -c:v libwebp -quality 46 "$DESTINO/grande/%03d.webp"
 ffmpeg -loglevel error -i "$TMP/todo.mp4" -vf "fps=$FPS,crop=540:720" -frames:v "$N" -c:v libwebp -quality 55 "$DESTINO/movil/%03d.webp"
 cp "$DESTINO/grande/001.webp" "$DESTINO/poster.webp"
 

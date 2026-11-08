@@ -2,7 +2,7 @@
 
 Demo de **WorkFlex**, la plataforma de reservas de espacios para una red de coworkings diseñada en el trabajo académico de Programación II e Ingeniería del Software.
 
-**En línea: https://work-flex.es**
+**Dirección: https://work-flex.es** (desplegada en Render con [`render.yaml`](render.yaml); ver [Despliegue en Render](#despliegue-en-render)).
 
 ![Portada de WorkFlex](docs/captura-portada.jpg)
 
@@ -89,13 +89,13 @@ Cada `git push` a `main` vuelve a desplegar.
 
 ### Renovar la base de datos gratuita
 
-La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes). Renovarla lleva unos 5 minutos:
+La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes) y solo puede haber **una** base gratuita activa por cuenta, así que primero se borra la vieja y después se crea la nueva. Como la base está definida en `render.yaml`, el Blueprint la vuelve a crear con el mismo nombre y la conecta solo. Lleva unos 5 minutos:
 
-1. En Render: **New → Postgres**, nombre `workflex-db-2` (o el siguiente número), región **Frankfurt**, plan **Free**, versión 16.
-2. Cuando esté disponible, copia su **Internal Database URL**.
-3. En el servicio `work-flex`: **Environment** → edita `DATABASE_URL`, pega la nueva URL y guarda. Render redespliega solo (si no, **Manual Deploy → Deploy latest commit**).
-4. Al arrancar, las migraciones crean el esquema y la API carga los datos de demo. Comprueba `https://work-flex.es/api/health`.
-5. Borra la base antigua (**Settings → Delete Database**).
+1. En Render, abre la base `workflex-db` → **Settings → Delete Database** y confirma. Los datos de demo se regeneran solos, no se pierde nada importante.
+2. Ve a **Blueprints → work-flex** y pulsa **Manual Sync**. Render detecta que falta `workflex-db`, la crea de nuevo (gratis, Frankfurt) y actualiza `DATABASE_URL` del servicio, que se redespliega.
+3. Al arrancar, las migraciones crean el esquema y la API carga los datos de demo. Comprueba `https://work-flex.es/api/health` (debe decir `"baseDeDatos":"ok"`).
+
+No edites `DATABASE_URL` a mano: el Blueprint la gestiona y una sincronización la sobrescribiría.
 
 Si `/api/health` responde `"baseDeDatos":"error"`, lo más probable es que la base haya caducado: sigue estos pasos.
 
