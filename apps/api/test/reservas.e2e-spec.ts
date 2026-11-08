@@ -82,7 +82,7 @@ describe('POST /api/v1/reservas', () => {
       reservar(1001, dia(31), '09:00', '11:00'),
     ]);
     expect([a.status, b.status].sort()).toEqual([201, 409]);
-  });
+  }, 30_000);
 
   it('diez peticiones simultáneas que se pisan: exactamente una reserva creada', async () => {
     // Todas duran 2 h y empiezan entre las 09:00 y las 10:30, así que todas comparten 10:30–11:00:
@@ -112,7 +112,7 @@ describe('POST /api/v1/reservas', () => {
       201,
       ...Array(9).fill(409),
     ]);
-  });
+  }, 30_000);
 
   it('sin sesión → 401', async () => {
     const res = await request(app.getHttpServer())

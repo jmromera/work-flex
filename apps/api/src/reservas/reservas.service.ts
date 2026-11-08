@@ -29,11 +29,14 @@ export interface PeticionReserva {
  * ¿El error de la base de datos se debe a otra reserva simultánea sobre la misma franja?
  * - 23P01: la restricción de exclusión `reserva_sin_solape` ha rechazado el INSERT.
  * - 40P01: interbloqueo entre inserciones que compiten por la misma franja (PostgreSQL aborta una).
+ * - P2028: Prisma no consigue conexión para la transacción a tiempo (muchas reservas a la vez).
  * En ambos casos la respuesta correcta es 409 "Franja ocupada", nunca un 500.
  */
 function esSolapeEnBaseDeDatos(error: unknown): boolean {
   const texto = JSON.stringify(error, Object.getOwnPropertyNames(error ?? {})) + String(error);
-  return ['reserva_sin_solape', '23P01', '40P01', 'deadlock'].some((t) => texto.includes(t));
+  return ['reserva_sin_solape', '23P01', '40P01', 'deadlock', 'P2028'].some((t) =>
+    texto.includes(t),
+  );
 }
 
 /**

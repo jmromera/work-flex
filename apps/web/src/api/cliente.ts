@@ -13,6 +13,9 @@ export class ErrorApi extends Error {
   }
 }
 
+/** Evento que avisa a toda la app de que la sesión ya no vale (token caducado o inválido). */
+export const SESION_CADUCADA = 'workflex:sesion-caducada';
+
 export function leerToken(): string | null {
   try {
     const valor = localStorage.getItem('workflex.token');
@@ -34,6 +37,8 @@ export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promis
   });
   if (!res.ok) {
     const cuerpo = await res.json().catch(() => ({ error: res.statusText }));
+    // Un 401 enviando token = la sesión ha caducado: se cierra en toda la app.
+    if (res.status === 401 && token) window.dispatchEvent(new Event(SESION_CADUCADA));
     throw new ErrorApi(res.status, cuerpo);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
