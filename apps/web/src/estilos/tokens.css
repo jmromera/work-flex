@@ -1,0 +1,54 @@
+/*
+ * Tokens de diseño de WorkFlex: madera y café.
+ * Contraste (WCAG AA): --espresso y --cafe sobre --crema y --lino superan 4.5:1.
+ */
+:root {
+  /* Paleta */
+  --espresso: #2b1d14; /* texto principal, cabecera, pie */
+  --cafe: #6f4e37; /* botones primarios, enlaces */
+  --nogal: #8b5e3c; /* hover, bordes destacados */
+  --roble: #b08354; /* acentos, iconos, gráficos */
+  --caramelo: #c8915a; /* CTA secundarias, badges */
+  --crema: #f6efe6; /* fondo general */
+  --lino: #fffbf5; /* tarjetas y superficies */
+  --salvia: #7a8b6f; /* libre / éxito */
+  --terracota: #b5543c; /* errores / ocupado */
+
+  /* Roles semánticos (lo que usan los componentes) */
+  --fondo: var(--crema);
+  --superficie: var(--lino);
+  --texto: var(--espresso);
+  --texto-suave: #6b5647;
+  --primario: var(--cafe);
+  --primario-hover: var(--nogal);
+  --acento: var(--roble);
+  --borde: #e6d8c6;
+  --libre: var(--salvia);
+  --ocupado: var(--terracota);
+
+  /* Tipografía fluida */
+  --fuente-titulo: 'Fraunces', Georgia, serif;
+  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --t-2xl: clamp(2.5rem, 1.8rem + 3.5vw, 4.75rem);
+
+  /* Forma y profundidad: sombras cálidas con tono marrón, no gris */
+  --radio-sm: 8px;
+  --radio: 14px;
+  --radio-lg: 22px;
+  --sombra-sm: 0 1px 2px rgb(43 29 20 / 0.08), 0 2px 6px rgb(43 29 20 / 0.06);
+  --sombra: 0 6px 20px -6px rgb(74 46 26 / 0.22), 0 2px 6px rgb(74 46 26 / 0.08);
+  --sombra-lg: 0 24px 48px -16px rgb(74 46 26 / 0.35);
+
+  /* Movimiento */
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --rapido: 160ms;
+  --medio: 320ms;
+
+  --ancho-max: 1200px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+}
