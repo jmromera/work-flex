@@ -103,6 +103,13 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 - **Recorrido por scroll en la portada** (extra tras la Fase 4): 120 fotogramas dibujados en un canvas fijo según el progreso del scroll (imágenes y no `video.currentTime`, que da tirones). Carga progresiva tras el evento `load` (1 de cada 8 primero) e imagen fija con "reducir movimiento".
 - **Seed con 30 días de historial** y entradas registradas, para que paneles y reportes tengan datos desde el primer arranque.
 
+### Decisiones de la Fase 5
+
+- **Blueprint `render.yaml`**: web service `work-flex` y base `workflex-db`, gratis y en Frankfurt. `npm ci --include=dev` porque la compilación necesita Vite, Nest CLI y Prisma aunque `NODE_ENV=production`.
+- **Arranque**: `prisma migrate deploy` y después la API; el seed se ejecuta solo si la base está vacía. Probado contra una base nueva (esquema, datos de demo, reserva con pago y webhook).
+- **Pool de conexiones** limitado con `DB_POOL_MAX` (5 por defecto).
+- **Caché HTTP**: `/assets` (con hash) un año e inmutable, `/media` una semana, `index.html` siempre revalidado, para ahorrar tráfico del plan gratuito.
+
 ## 4. Módulos de la API y dónde se ve cada patrón
 
 ```

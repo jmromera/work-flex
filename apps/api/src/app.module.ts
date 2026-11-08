@@ -23,6 +23,18 @@ import { SedesModule } from './sedes/sedes.module.js';
 const webDist = join(import.meta.dirname, '..', '..', 'web', 'dist');
 
 /**
+ * Caché del navegador para la web: los ficheros de /assets llevan hash en el nombre (para siempre),
+ * las imágenes y vídeos cambian poco (una semana) e index.html se revalida siempre.
+ * Ahorra tráfico, que en el plan gratuito de Render está limitado.
+ */
+function cabecerasCache(res: { setHeader(n: string, v: string): void }, ruta: string) {
+  if (/[\\/]assets[\\/]/.test(ruta))
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  else if (/[\\/]media[\\/]/.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=604800');
+  else res.setHeader('Cache-Control', 'no-cache');
+}
+
+/**
  * Módulo raíz del monolito modular. Cada módulo de dominio (usuarios, sedes, reservas, pagos...)
  * se registra aquí y solo se comunica con los demás a través de sus servicios exportados o de eventos.
  */
@@ -42,7 +54,13 @@ const webDist = join(import.meta.dirname, '..', '..', 'web', 'dist');
     }),
     ScheduleModule.forRoot(),
     ...(existsSync(webDist)
-      ? [ServeStaticModule.forRoot({ rootPath: webDist, exclude: ['/api/{*ruta}'] })]
+      ? [
+          ServeStaticModule.forRoot({
+            rootPath: webDist,
+            exclude: ['/api/{*ruta}'],
+            serveStaticOptions: { setHeaders: cabecerasCache },
+          }),
+        ]
       : []),
     ComunModule,
     UsuariosModule,
