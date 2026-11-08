@@ -66,6 +66,7 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 | Eventos (Observer) | `@nestjs/event-emitter`; `reserva.confirmada` se emite **después** del commit de la transacción. Listeners: factura, notificación (log + tabla), auditoría. | Patrón Observer del trabajo; evita efectos si la transacción falla. |
 | Tareas programadas | `@nestjs/schedule`, cada minuto: PENDIENTE caducadas → CANCELADA; terminadas → COMPLETADA. | Flujo 7 del enunciado. |
 | Auth | JWT de 8 h, bcrypt, `RolesGuard` con decorador `@Roles()`. Sin refresh tokens. | Fuera de alcance según §11. |
+| Disponibilidad pública | `GET /espacios/disponibilidad` es público (el enunciado lo marca como de Cliente) para que la portada y la búsqueda funcionen sin iniciar sesión. Con sesión iniciada aplicará el descuento del plan (token opcional, Fase 3). | La búsqueda es el primer paso del flujo y lo primero que se enseña. |
 | Errores | Filtro global → `{ "error": "...", "detalle": ... }`; el 409 de reservas devuelve `{ "error": "Franja ocupada", "alternativas": [...] }`. | Formato pedido. |
 | Pruebas API | **Vitest** + Supertest + **Testcontainers** con PostgreSQL real. | Nest 12 ya genera los proyectos con Vitest (antes era Jest), y el enunciado lo prefería. |
 | Pruebas web | Vitest, solo si hay algo que lo merezca (cálculo del desglose). | "Pruebas justas y útiles". |
