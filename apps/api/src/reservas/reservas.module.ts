@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MembresiasModule } from '../membresias/membresias.module.js';
 import { SedesModule } from '../sedes/sedes.module.js';
 import { DisponibilidadService } from './disponibilidad.service.js';
 import { EspaciosController } from './espacios.controller.js';
@@ -13,7 +14,7 @@ import { ReservasTareas } from './reservas.tareas.js';
  * y avisa al resto (pagos, notificaciones, auditoría) con eventos, sin depender de ellos.
  */
 @Module({
-  imports: [SedesModule],
+  imports: [SedesModule, MembresiasModule],
   controllers: [EspaciosController, ReservasController],
   providers: [
     ReservasService,

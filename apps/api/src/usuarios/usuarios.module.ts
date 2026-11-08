@@ -1,14 +1,18 @@
-import { Body, Controller, Get, HttpCode, Module, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Module, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Publico, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
 import { AuthService } from './auth.service.js';
-import { LoginDto, RegistroDto } from './dto/auth.dto.js';
+import { ActualizarPerfilDto, LoginDto, RegistroDto } from './dto/auth.dto.js';
 import { PrismaUsuarioRepository, UsuarioRepository } from './usuario.repository.js';
+import { UsuariosService } from './usuarios.service.js';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly usuarios: UsuariosService,
+  ) {}
 
   @Post('login')
   @Publico()
@@ -29,14 +33,25 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Perfil del usuario con sesión iniciada' })
   yo(@UsuarioActual() usuario: UsuarioToken) {
-    return this.auth.perfil(usuario.id);
+    return this.usuarios.perfil(usuario.id);
+  }
+
+  @Patch('yo')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualiza los datos personales y de facturación (RF-02)' })
+  actualizar(@UsuarioActual() usuario: UsuarioToken, @Body() datos: ActualizarPerfilDto) {
+    return this.usuarios.actualizarPerfil(usuario.id, datos);
   }
 }
 
 /** Módulo de usuarios: Usuario, Cliente, GestorSede, Administrador y la autenticación. */
 @Module({
   controllers: [AuthController],
-  providers: [AuthService, { provide: UsuarioRepository, useClass: PrismaUsuarioRepository }],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    UsuariosService,
+    { provide: UsuarioRepository, useClass: PrismaUsuarioRepository },
+  ],
+  exports: [AuthService, UsuariosService],
 })
 export class UsuariosModule {}

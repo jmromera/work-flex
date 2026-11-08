@@ -4,6 +4,7 @@ import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomBytes } from 'node:crypto';
 import { EVENTOS, type EventoPago, type EventoReserva } from '../comun/eventos.js';
 import { horaLocal } from '../comun/fechas.js';
+import { MembresiasService } from '../membresias/membresias.service.js';
 import { ReservasService } from '../reservas/reservas.service.js';
 import { firmaValida } from './pasarela/firma.js';
 import { type NotificacionPasarela, PasarelaPago } from './pasarela/pasarela-pago.js';
@@ -18,33 +19,44 @@ export class PagosService {
     private readonly repo: PagoRepository,
     private readonly pasarela: PasarelaPago,
     private readonly reservas: ReservasService,
+    private readonly membresias: MembresiasService,
     private readonly config: ConfigService,
     private readonly eventos: EventEmitter2,
   ) {}
 
-  /** POST /pagos: crea la intención de pago en la pasarela para una reserva PENDIENTE. */
+  /** POST /pagos con reservaId: cobro de una reserva PENDIENTE. */
   async iniciarPago(clienteId: number, reservaId: number) {
     const { reserva, vista } = await this.reservas.pendienteDePago(clienteId, reservaId);
     const zona = vista.sede.zonaHoraria;
     const concepto = `${vista.espacio.nombre}, ${vista.sede.ciudad} (${horaLocal(reserva.inicio, zona)}–${horaLocal(reserva.fin, zona)})`;
+    return this.cobrar({ reservaId }, reserva.importe, concepto);
+  }
 
+  /** POST /pagos con membresiaId: primera cuota de un plan contratado. */
+  async iniciarPagoMembresia(clienteId: number, membresiaId: number) {
+    const m = await this.membresias.pendienteDePago(clienteId, membresiaId);
+    return this.cobrar({ membresiaId }, m.plan.precioMensual, `Plan ${m.plan.nombre} (1 mes)`);
+  }
+
+  /** Crea el pago y la intención en la pasarela (Adapter): la misma vía para reservas y cuotas. */
+  private async cobrar(
+    destino: { reservaId?: number; membresiaId?: number },
+    importe: number,
+    concepto: string,
+  ) {
     // Primero el pago (para tener su id), luego la intención en la pasarela con esa referencia.
     const pago = await this.repo.crear({
-      reservaId,
-      importe: reserva.importe,
+      ...destino,
+      importe,
       referencia: `TMP-${randomBytes(8).toString('hex')}`,
     });
-    const intencion = await this.pasarela.crearIntencion({
-      importe: reserva.importe,
-      concepto,
-      pagoId: pago.id,
-    });
+    const intencion = await this.pasarela.crearIntencion({ importe, concepto, pagoId: pago.id });
     await this.repo.cambiarReferencia(pago.id, intencion.referencia);
     return {
       pagoId: pago.id,
       referencia: intencion.referencia,
       urlPago: intencion.urlPago,
-      importe: reserva.importe,
+      importe,
     };
   }
 
@@ -73,10 +85,28 @@ export class PagosService {
           throw error;
         }
       }
+      if (pago.membresiaId) {
+        // Cuota pagada: la membresía se activa y se emite su factura.
+        const m = await this.membresias.activar(pago.membresiaId);
+        if (m) {
+          await this.repo.crearFactura(
+            m.usuarioId,
+            [
+              {
+                concepto: `Cuota mensual plan ${m.plan.nombre}`,
+                cantidad: 1,
+                precioUnitario: pago.importe,
+              },
+            ],
+            [pago.id],
+          );
+        }
+      }
       this.emitir(EVENTOS.pagoCompletado, pago);
     } else {
       await this.repo.cambiarEstado(pago.id, 'FALLIDO');
       if (pago.reservaId) await this.reservas.rechazarPago(pago.reservaId);
+      if (pago.membresiaId) await this.membresias.rechazarPago(pago.membresiaId);
       this.emitir(EVENTOS.pagoFallido, pago);
     }
     return { recibido: true };

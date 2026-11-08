@@ -1,28 +1,41 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Headers,
   HttpCode,
   Module,
+  NotFoundException,
   Param,
+  ParseIntPipe,
   Post,
   type RawBodyRequest,
   Req,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsInt } from 'class-validator';
-import type { Request } from 'express';
+import { IsInt, IsOptional } from 'class-validator';
+import type { Request, Response } from 'express';
 import { Publico, Roles, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
+import { MembresiasModule } from '../membresias/membresias.module.js';
 import { ReservasModule } from '../reservas/reservas.module.js';
+import { facturaPdf } from './facturas/factura-pdf.js';
 import { PagoRepository, PrismaPagoRepository } from './pago.repository.js';
 import { PagosService } from './pagos.service.js';
 import { CABECERA_FIRMA, PasarelaPago } from './pasarela/pasarela-pago.js';
 import { PasarelaSimuladaAdapter } from './pasarela/pasarela-simulada.adapter.js';
 
+/** Se paga una reserva pendiente o la primera cuota de un plan (una de las dos cosas). */
 class IniciarPagoDto {
+  @IsOptional()
   @IsInt()
-  reservaId!: number;
+  reservaId?: number;
+
+  @IsOptional()
+  @IsInt()
+  membresiaId?: number;
 }
 
 @ApiTags('pagos')
@@ -33,9 +46,13 @@ export class PagosController {
   @Post()
   @Roles('CLIENTE')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Inicia el pago de una reserva pendiente en la pasarela' })
+  @ApiOperation({
+    summary: 'Inicia en la pasarela el pago de una reserva o de la cuota de un plan',
+  })
   iniciar(@UsuarioActual() usuario: UsuarioToken, @Body() datos: IniciarPagoDto) {
-    return this.pagos.iniciarPago(usuario.id, datos.reservaId);
+    if (datos.reservaId) return this.pagos.iniciarPago(usuario.id, datos.reservaId);
+    if (datos.membresiaId) return this.pagos.iniciarPagoMembresia(usuario.id, datos.membresiaId);
+    throw new BadRequestException('Indica la reserva o la membresía que quieres pagar');
   }
 
   @Post('webhook')
@@ -44,6 +61,37 @@ export class PagosController {
   @ApiOperation({ summary: 'Confirmación de la pasarela (cuerpo firmado con HMAC-SHA256)' })
   webhook(@Req() req: RawBodyRequest<Request>, @Headers(CABECERA_FIRMA) firma?: string) {
     return this.pagos.procesarWebhook(req.rawBody?.toString('utf8') ?? '', firma);
+  }
+}
+
+@ApiTags('facturas')
+@ApiBearerAuth()
+@Roles('CLIENTE')
+@Controller('facturas')
+export class FacturasController {
+  constructor(private readonly repo: PagoRepository) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Facturas del cliente' })
+  listar(@UsuarioActual() u: UsuarioToken) {
+    return this.repo.facturasDe(u.id);
+  }
+
+  @Get(':id/pdf')
+  @ApiOperation({ summary: 'Descarga la factura en PDF (generada al vuelo)' })
+  async pdf(
+    @UsuarioActual() u: UsuarioToken,
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const factura = await this.repo.factura(id);
+    if (!factura) throw new NotFoundException('Factura no encontrada');
+    if (factura.cliente.id !== u.id) throw new ForbiddenException('Esta factura no es tuya');
+    const pdf = await facturaPdf(factura);
+    res
+      .type('application/pdf')
+      .setHeader('Content-Disposition', `attachment; filename="${factura.numero}.pdf"`)
+      .send(pdf);
   }
 }
 
@@ -80,8 +128,8 @@ export class PasarelaSimuladaController {
 
 /** Módulo de pagos y facturación. Depende de reservas solo a través de ReservasService. */
 @Module({
-  imports: [ReservasModule],
-  controllers: [PagosController, PasarelaSimuladaController],
+  imports: [ReservasModule, MembresiasModule],
+  controllers: [PagosController, FacturasController, PasarelaSimuladaController],
   providers: [
     PagosService,
     PasarelaSimuladaAdapter,

@@ -34,3 +34,29 @@ export class RegistroDto {
   @IsString()
   telefono?: string;
 }
+
+export class ActualizarPerfilDto {
+  @ApiPropertyOptional({ example: 'Lucía Pérez' })
+  @IsOptional()
+  @IsString()
+  @MinLength(2, { message: 'Escribe tu nombre' })
+  @MaxLength(80)
+  nombre?: string;
+
+  @ApiPropertyOptional({ example: '+34 600 000 000' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  telefono?: string;
+
+  @ApiPropertyOptional({ example: '12345678Z' })
+  @IsOptional()
+  @Matches(/^([0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z]|)$/i, { message: 'El NIF/NIE no es válido' })
+  nif?: string;
+
+  @ApiPropertyOptional({ example: 'Calle Mayor 1, 28013 Madrid' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  direccionFacturacion?: string;
+}
