@@ -1,10 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import css from './Proximamente.module.css';
 
-const TITULOS: Record<string, string> = {
-  '/plan': 'Tu plan',
-  '/perfil': 'Tu perfil',
-};
+const TITULOS: Record<string, string> = {};
 
 /** Pantallas que llegan en las fases siguientes del plan (login, reservas, plan, perfil, detalle). */
 export default function Proximamente() {

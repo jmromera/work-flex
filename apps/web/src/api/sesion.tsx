@@ -79,21 +79,26 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   });
   const queryClient = useQueryClient();
 
-  const guardar = useCallback((r: RespuestaSesion) => {
-    try {
-      localStorage.setItem(CLAVE_TOKEN, JSON.stringify(r.token));
-      localStorage.setItem(CLAVE_USUARIO, JSON.stringify(r.usuario));
-    } catch {
-      // Sin almacenamiento (modo privado estricto): la sesión dura lo que la pestaña.
-    }
-    setUsuario(r.usuario);
-    return r.usuario;
-  }, []);
+  const guardar = useCallback(
+    (r: RespuestaSesion) => {
+      try {
+        localStorage.setItem(CLAVE_TOKEN, JSON.stringify(r.token));
+        localStorage.setItem(CLAVE_USUARIO, JSON.stringify(r.usuario));
+      } catch {
+        // Sin almacenamiento (modo privado estricto): la sesión dura lo que la pestaña.
+      }
+      setUsuario(r.usuario);
+      void queryClient.invalidateQueries(); // precios con el descuento del plan, etc.
+      return r.usuario;
+    },
+    [queryClient],
+  );
 
   const salir = useCallback(() => {
     borrarSesionGuardada();
     setUsuario(null);
     queryClient.removeQueries({ queryKey: ['mias'] });
+    void queryClient.invalidateQueries();
   }, [queryClient]);
 
   // Si la API rechaza el token (caducado o inválido), se cierra la sesión en toda la app.

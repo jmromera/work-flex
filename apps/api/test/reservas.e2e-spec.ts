@@ -16,6 +16,7 @@ const RAIZ_API = join(import.meta.dirname, '..');
 let contenedor: StartedPostgreSqlContainer;
 let app: INestApplication<App>;
 let token: string;
+let tokenLucia: string;
 
 /** Una fecha a 30 días vista: lejos de las reservas de demo que genera el seed (próximos 7 días). */
 function dia(desplazamiento = 30) {
@@ -39,10 +40,15 @@ beforeAll(async () => {
   app.useGlobalFilters(new FiltroErrores());
   await app.init(); // carga los datos de demo (base vacía)
 
-  const login = await request(app.getHttpServer())
+  // Cliente nuevo, sin plan: paga la tarifa sin descuentos (como el ejemplo del enunciado).
+  const alta = await request(app.getHttpServer())
+    .post('/api/v1/auth/registro')
+    .send({ nombre: 'Cliente de prueba', email: 'prueba@e2e.demo', password: 'Prueba2026' });
+  token = alta.body.token;
+  const lucia = await request(app.getHttpServer())
     .post('/api/v1/auth/login')
     .send({ email: 'cliente@workflex.demo', password: 'Demo1234!' });
-  token = login.body.token;
+  tokenLucia = lucia.body.token;
 }, 180_000);
 
 afterAll(async () => {
@@ -113,6 +119,29 @@ describe('POST /api/v1/reservas', () => {
       ...Array(9).fill(409),
     ]);
   }, 30_000);
+
+  it('flujo 5b: con plan Flex y horas disponibles, se confirma sin pago', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/reservas')
+      .set('Authorization', `Bearer ${tokenLucia}`)
+      .send({ espacioId: 1013, inicio: `${dia(34)}T10:00`, fin: `${dia(34)}T12:00` });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ estado: 'CONFIRMADA', importe: 0, horasPlan: 2 });
+  });
+
+  it('con plan Flex pero pagando: 15 % de descuento (1024, 2 h → 42,50)', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/reservas')
+      .set('Authorization', `Bearer ${tokenLucia}`)
+      .send({
+        espacioId: 1024,
+        inicio: `${dia(35)}T10:00`,
+        fin: `${dia(35)}T12:00`,
+        usarHorasPlan: false,
+      });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ estado: 'PENDIENTE', importe: 42.5 });
+  });
 
   it('sin sesión → 401', async () => {
     const res = await request(app.getHttpServer())

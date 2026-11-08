@@ -192,6 +192,17 @@
   overflow: hidden;
 }
 
+.desglose > .grupo {
+  display: grid;
+  grid-template-columns: 1fr; /* sin esto, el space-between heredado encoge las filas */
+  gap: 0.35rem;
+}
+
+.grupo > div {
+  display: flex;
+  justify-content: space-between;
+}
+
 .desglose dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
@@ -254,5 +265,30 @@
 .letraPequena {
   margin: 0.7rem 0 0;
   font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+/* Usar las horas incluidas del plan (flujo 5b) */
+.usarHoras {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radio-sm);
+  background: #e1e8da;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usarHoras input {
+  margin-top: 0.2rem;
+  accent-color: var(--salvia);
+}
+
+.usarHoras small {
+  display: block;
+  font-weight: 400;
   color: var(--texto-suave);
 }

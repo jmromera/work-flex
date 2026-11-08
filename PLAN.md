@@ -85,6 +85,14 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 - **Transiciones entre páginas**: solo fundido de entrada. Con animación de salida, la página saliente seguía montada viendo la URL nueva y redirigía por su cuenta (p. ej. al entrar o al salir de la sesión).
 - La regla 3 pasos (RNF-08): 1) buscar en Inicio, 2) elegir espacio, 3) elegir franja y reservar; el pago ocurre en la pasarela externa.
 
+### Decisiones de la Fase 3
+
+- **Horas incluidas (flujo 5b)**: se usan solo si cubren la reserva entera; si no, se paga la reserva completa con el descuento del plan. En el detalle el cliente puede elegir no usarlas.
+- **Consumo de horas atómico**: `UPDATE ... WHERE horas_consumidas + h <= horas_incluidas`, para que dos reservas simultáneas no gasten las mismas horas.
+- **Nuevo estado PENDIENTE de la membresía** (migración): un plan de pago queda pendiente hasta que la pasarela confirma la primera cuota; entonces sustituye al anterior.
+- **Renovación mensual automática** (`Membresia.renovar()`, tarea diaria y al arrancar): en la demo la cuota se da por cobrada; mantiene vivas las membresías de demo hasta enero de 2027.
+- **Facturas en PDF** con pdfkit, generadas al vuelo (nunca en disco).
+
 ## 4. Módulos de la API y dónde se ve cada patrón
 
 ```

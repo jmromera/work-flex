@@ -122,7 +122,9 @@ export default function MisReservas() {
                 <p className={css.donde}>{r.sede.nombre.replace(' · ', ', ')}</p>
               </div>
               <div className={css.lateral}>
-                <span className={css.importe}>{formatoEuros(r.importe)}</span>
+                <span className={css.importe}>
+                  {r.horasPlan > 0 ? `${r.horasPlan} h de tu plan` : formatoEuros(r.importe)}
+                </span>
                 <Acciones reserva={r} onDialogo={(tipo) => setDialogo({ tipo, reserva: r })} />
               </div>
             </motion.li>
@@ -211,8 +213,10 @@ function Cancelar({ reserva: r, onHecho }: { reserva: VistaReserva; onHecho: () 
   const { cancelar } = useAccionesReserva();
   const avisar = useAvisos();
   const horasAntes = (new Date(r.inicio).getTime() - Date.now()) / 3_600_000;
-  const pagada = r.estado === 'CONFIRMADA' && r.importe > 0;
+  const conPlan = r.estado === 'CONFIRMADA' && r.horasPlan > 0;
+  const pagada = r.estado === 'CONFIRMADA' && (r.importe > 0 || conPlan);
   const reembolso = pagada && horasAntes > 24;
+  const queSeDevuelve = conPlan ? `${r.horasPlan} h a tu plan` : formatoEuros(r.importe);
 
   return (
     <>
@@ -223,7 +227,7 @@ function Cancelar({ reserva: r, onHecho }: { reserva: VistaReserva; onHecho: () 
         {!pagada
           ? 'Aún no la has pagado: no se te cobrará nada.'
           : reembolso
-            ? `Faltan más de 24 h: te devolvemos ${formatoEuros(r.importe)}.`
+            ? `Faltan más de 24 h: te devolvemos ${queSeDevuelve}.`
             : 'Faltan menos de 24 h: según la política de cancelación, no hay reembolso.'}
       </p>
       <div className={css.dialogoAcciones}>
@@ -241,7 +245,11 @@ function Cancelar({ reserva: r, onHecho }: { reserva: VistaReserva; onHecho: () 
                 tipo: 'exito',
                 titulo: 'Reserva cancelada',
                 texto:
-                  res.reembolso > 0 ? `Te devolvemos ${formatoEuros(res.reembolso)}.` : undefined,
+                  res.reembolso > 0
+                    ? `Te devolvemos ${formatoEuros(res.reembolso)}.`
+                    : res.horasDevueltas > 0
+                      ? `Te devolvemos ${res.horasDevueltas} h a tu plan.`
+                      : undefined,
               });
               onHecho();
             } catch (e) {

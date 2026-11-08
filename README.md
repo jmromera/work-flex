@@ -2,7 +2,7 @@
 
 Demo de **WorkFlex**, la plataforma de reservas de espacios de coworking diseñada en el trabajo académico de Programación II e Ingeniería del Software. Se publicará en **https://work-flex.es**.
 
-> En construcción (hechas las fases 0, 1 y 2 de [PLAN.md](PLAN.md)): portada, búsqueda, reserva con pago simulado y QR, y "Mis reservas".
+> En construcción (hechas las fases 0 a 3 de [PLAN.md](PLAN.md)): portada, búsqueda, reserva con pago simulado y QR, "Mis reservas", planes con descuento y horas incluidas, facturas en PDF y perfil.
 
 ## Probar el flujo de reserva
 
@@ -11,6 +11,8 @@ Demo de **WorkFlex**, la plataforma de reservas de espacios de coworking diseña
 3. Pulsa "Reservar": si no has entrado, usa una de las cuentas de demo (botones en la pantalla de entrar).
 4. En la pasarela simulada, "Pagar" confirma la reserva y muestra el ticket con el QR; "Simular rechazo" la cancela y libera el espacio.
 5. En "Mis reservas" puedes ver el QR, cambiar la hora (misma duración) o cancelar (reembolso completo con más de 24 h).
+
+Con la cuenta de Lucía (plan Flex), la reserva puede pagarse con las horas del plan (sin pasarela) o pagando con un 15 % de descuento. Javier (plan Corporativo, empresa) suma además la tarifa corporativa. En "Tu plan" se cambia de plan (pasando por la pasarela) y se descargan las facturas en PDF.
 
 Para ver el 409 con alternativas: deja una franja elegida, resérvala desde otra cuenta (u otra pestaña) y pulsa "Reservar" en la primera.
 

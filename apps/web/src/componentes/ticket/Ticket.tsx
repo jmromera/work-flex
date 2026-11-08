@@ -61,7 +61,9 @@ export function Ticket({ reserva, animar = false }: { reserva: VistaReserva; ani
           </p>
           <footer className={css.pie}>
             <span>Válido solo durante tu franja</span>
-            <span>{formatoEuros(reserva.importe)}</span>
+            <span>
+              {reserva.horasPlan > 0 ? 'Incluido en tu plan' : formatoEuros(reserva.importe)}
+            </span>
           </footer>
         </motion.article>
       </div>
