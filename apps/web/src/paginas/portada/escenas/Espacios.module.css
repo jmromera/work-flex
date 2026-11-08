@@ -1,0 +1,163 @@
+.espacios {
+  background: var(--espresso);
+}
+
+.titulo {
+  /* El título lo leen los lectores de pantalla; visualmente lo cuenta cada escena. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.escena {
+  position: relative;
+}
+
+.fijo {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+}
+
+.marco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster {
+  z-index: 1;
+  transition: opacity 400ms ease;
+}
+
+.tarjeta {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--gutter), 26rem);
+  margin: 0 var(--gutter) clamp(1.5rem, 6vh, 4rem);
+  padding: 1.5rem 1.6rem 1.4rem;
+  border-radius: var(--radio);
+  background: var(--textura-lino), var(--lino);
+  color: var(--texto);
+  box-shadow: var(--sombra-lg);
+  overflow: hidden;
+}
+
+/* Canto de nogal en la parte superior de la tarjeta */
+.tarjeta::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: var(--textura-madera), var(--nogal);
+}
+
+.tarjeta h3 {
+  font-size: var(--t-xl);
+  margin-bottom: 0.4rem;
+}
+
+.frase {
+  margin: 0 0 1.1rem;
+  color: var(--texto-suave);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.datos dt {
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.datos dd {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.precio {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-lg);
+}
+
+.equipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.equipo li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: var(--t-xs);
+}
+
+.cargando {
+  color: var(--texto-suave);
+  font-size: var(--t-sm);
+}
+
+.enlace {
+  font-weight: 600;
+  color: var(--cafe);
+  text-underline-offset: 0.25em;
+}
+
+.enlace:hover {
+  color: var(--nogal);
+}
+
+@media (min-width: 768px) {
+  /* En escritorio cada escena dura dos pantallas de scroll y el encuadre queda fijo. */
+  .escena {
+    height: 220vh;
+  }
+
+  .fijo {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-items: center;
+  }
+
+  .derecha .tarjeta {
+    justify-self: end;
+  }
+
+  .tarjeta {
+    margin: 0 clamp(2rem, 6vw, 6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena {
+    height: auto;
+  }
+}

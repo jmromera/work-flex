@@ -1,0 +1,28 @@
+.pagina {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 10vw, 6rem) var(--gutter);
+}
+
+.pagina h1 {
+  font-size: var(--t-xl);
+}
+
+.pagina p {
+  color: var(--texto-suave);
+}
+
+.boton {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: var(--radio-sm);
+  background: var(--cafe);
+  color: var(--lino);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.boton:hover {
+  background: var(--nogal);
+}

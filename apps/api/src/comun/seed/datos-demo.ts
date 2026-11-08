@@ -141,7 +141,7 @@ const SEDES = [
 const PLANES = [
   {
     nombre: 'Por horas',
-    descripcion: 'Sin cuota: pagas solo lo que reservas.',
+    descripcion: 'Pagas solo las horas que reservas, sin compromiso.',
     precioMensual: 0,
     horasIncluidas: 0,
     descuentoReservas: 0,
