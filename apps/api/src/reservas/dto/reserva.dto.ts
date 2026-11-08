@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Matches } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, Matches } from 'class-validator';
 
 const FECHA_HORA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,6 +18,15 @@ export class CrearReservaDto {
   @ApiProperty({ example: '2026-10-13T12:00' })
   @Matches(FECHA_HORA, { message: 'fin debe tener el formato AAAA-MM-DDTHH:mm' })
   fin!: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Si la reserva cabe en las horas del plan, usarlas en lugar de pagar (por defecto, sí)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  usarHorasPlan?: boolean;
 }
 
 export class ModificarReservaDto {

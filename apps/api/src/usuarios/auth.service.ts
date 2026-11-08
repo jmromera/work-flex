@@ -36,12 +36,6 @@ export class AuthService {
     return this.sesion(usuario);
   }
 
-  async perfil(id: number) {
-    const usuario = await this.usuarios.buscarPorId(id);
-    if (!usuario) throw new UnauthorizedException('La cuenta ya no existe');
-    return usuario.perfil();
-  }
-
   private async sesion(usuario: Usuario) {
     const carga: UsuarioToken = {
       id: usuario.id,

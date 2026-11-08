@@ -69,6 +69,7 @@ model PlanMembresia {
 }
 
 enum EstadoMembresia {
+  PENDIENTE // contratada, esperando el pago de la primera cuota
   ACTIVA
   SUSPENDIDA
   CANCELADA

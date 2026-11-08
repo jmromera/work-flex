@@ -16,13 +16,16 @@ import { politicaPara } from './dominio/politica-cancelacion.js';
 import { MINUTOS_PARA_PAGAR, Reserva } from './dominio/reserva.js';
 import type { NombreEstado } from './estados/estado-reserva.js';
 import { TransicionNoPermitida } from './estados/estado-reserva.js';
-import { CalculadoraPrecio, type PerfilTarifa } from './precios/calculadora-precio.js';
+import { MembresiasService } from '../membresias/membresias.service.js';
+import { CalculadoraPrecio } from './precios/calculadora-precio.js';
 import { ReservaRepository } from './reserva.repository.js';
 
 export interface PeticionReserva {
   espacioId: number;
   inicio: string; // "2026-10-13T10:00" (hora local de la sede)
   fin: string;
+  /** Si la reserva cabe en las horas del plan, usarlas (por defecto sí). */
+  usarHorasPlan?: boolean;
 }
 
 /**
@@ -53,11 +56,17 @@ export class ReservasService {
     private readonly sedes: SedesService,
     private readonly disponibilidad: DisponibilidadService,
     private readonly calculadora: CalculadoraPrecio,
+    private readonly membresias: MembresiasService,
     private readonly eventos: EventEmitter2,
   ) {}
 
-  /** POST /reservas: crea la reserva PENDIENTE (201) o devuelve 409 con alternativas. */
-  async crear(clienteId: number, peticion: PeticionReserva, perfil: PerfilTarifa = {}) {
+  /**
+   * POST /reservas: crea la reserva (201) o devuelve 409 con alternativas.
+   * - Con membresía vigente: descuento del plan (y tarifa corporativa si es de una empresa).
+   * - Si cabe en las horas incluidas del plan (flujo 5b): se descuentan, no se paga y queda CONFIRMADA.
+   * - Si no: queda PENDIENTE durante 10 minutos mientras se paga en la pasarela.
+   */
+  async crear(clienteId: number, peticion: PeticionReserva) {
     const espacio = await this.sedes.obtenerEspacio(peticion.espacioId);
     const { inicio, fin } = await this.franjaValida(espacio, peticion.inicio, peticion.fin);
     if (!espacio.estaOperativo()) {
@@ -69,7 +78,16 @@ export class ReservasService {
       throw await this.conflicto(espacio, inicio, fin);
     }
 
-    const precio = this.calculadora.calcular({ espacio, inicio, fin }, perfil);
+    // Precio con el perfil del cliente (Strategy) y, si alcanza, horas del plan (flujo 5b).
+    const precio = this.calculadora.calcular(
+      { espacio, inicio, fin },
+      await this.membresias.perfilTarifa(clienteId),
+    );
+    const horas = (fin.getTime() - inicio.getTime()) / 3_600_000;
+    const conPlan =
+      peticion.usarHorasPlan !== false &&
+      (await this.membresias.consumirHorasSiCubre(clienteId, horas)) !== null;
+
     let reserva: Reserva;
     try {
       reserva = await this.repo.enTransaccion(async (tx) => {
@@ -77,18 +95,25 @@ export class ReservasService {
         if ((await tx.buscarSolapadas([espacio.id], inicio, fin)).length > 0) {
           throw new ConflictException('Franja ocupada');
         }
-        return tx.crear({
+        const nueva = await tx.crear({
           clienteId,
           espacioId: espacio.id,
           inicio,
           fin,
           estado: 'PENDIENTE',
-          importe: precio.total,
-          horasPlan: 0,
+          importe: conPlan ? 0 : precio.total,
+          horasPlan: conPlan ? horas : 0,
           expiraEn: new Date(Date.now() + MINUTOS_PARA_PAGAR * 60_000),
         });
+        if (conPlan) {
+          // Cubierta por el plan: no hay pago, se confirma ya (transición del patrón State).
+          nueva.confirmar();
+          await tx.guardar(nueva);
+        }
+        return nueva;
       });
     } catch (error) {
+      if (conPlan) await this.membresias.devolverHoras(clienteId, horas);
       // Si dos personas reservan a la vez, la restricción de exclusión de PostgreSQL rechaza
       // a la segunda aunque ambas hayan pasado las comprobaciones: la BD tiene la última palabra.
       if (error instanceof ConflictException || esSolapeEnBaseDeDatos(error)) {
@@ -98,10 +123,12 @@ export class ReservasService {
     }
 
     this.emitir(EVENTOS.reservaCreada, reserva);
+    if (conPlan) this.emitir(EVENTOS.reservaConfirmada, reserva);
     return {
       id: reserva.id,
       estado: reserva.nombreEstado,
       importe: reserva.importe,
+      horasPlan: conPlan ? horas : 0,
       precio,
       expiraEn: reserva.aDatos().expiraEn,
     };
@@ -134,14 +161,20 @@ export class ReservasService {
     const pagada = reserva.nombreEstado === 'CONFIRMADA';
     this.transicion(() => reserva.cancelar());
     await this.repo.guardar(reserva);
-    const reembolso = pagada
-      ? Math.round(reserva.importe * politica.fraccionReembolso() * 100) / 100
-      : 0;
-    this.emitir(EVENTOS.reservaCancelada, reserva, { motivo: 'CLIENTE', reembolso });
+    const fraccion = pagada ? politica.fraccionReembolso() : 0;
+    const reembolso = Math.round(reserva.importe * fraccion * 100) / 100;
+    const horasDevueltas = reserva.aDatos().horasPlan * fraccion;
+    // Las horas del plan se devuelven con la misma política (las escucha el módulo de membresías).
+    this.emitir(EVENTOS.reservaCancelada, reserva, {
+      motivo: 'CLIENTE',
+      reembolso,
+      fraccionReembolso: fraccion,
+    });
     return {
       id: reserva.id,
       estado: reserva.nombreEstado,
       reembolso,
+      horasDevueltas,
       politica: politica.descripcion,
     };
   }
@@ -280,6 +313,7 @@ export class ReservasService {
       fin: reserva.fin,
       importe: reserva.importe,
       codigoAcceso: reserva.codigoAcceso,
+      horasPlan: reserva.aDatos().horasPlan,
       ...extra,
     };
     this.eventos.emitAsync(evento, carga).catch((e) => this.logger.error(e));

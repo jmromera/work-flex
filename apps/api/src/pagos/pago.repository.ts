@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../comun/prisma/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { IVA } from '../reservas/precios/calculadora-precio.js';
 
 export type EstadoPago = 'PENDIENTE' | 'COMPLETADO' | 'FALLIDO' | 'REEMBOLSADO';
@@ -12,6 +13,24 @@ export interface Pago {
   importe: number;
   estado: EstadoPago;
   referenciaPasarela: string;
+}
+
+export interface Factura {
+  id: number;
+  numero: string;
+  fechaEmision: Date;
+  baseImponible: number;
+  iva: number;
+  total: number;
+  lineas: { concepto: string; cantidad: number; precioUnitario: number }[];
+  cliente: {
+    id: number;
+    nombre: string;
+    email: string;
+    nif: string | null;
+    direccionFacturacion: string | null;
+    empresa: string | null;
+  };
 }
 
 export interface LineaNueva {
@@ -32,6 +51,8 @@ export abstract class PagoRepository {
   abstract buscarPorReferencia(referencia: string): Promise<Pago | null>;
   abstract deReserva(reservaId: number): Promise<Pago[]>;
   abstract cambiarEstado(id: number, estado: EstadoPago): Promise<void>;
+  abstract facturasDe(clienteId: number): Promise<Factura[]>;
+  abstract factura(id: number): Promise<Factura | null>;
   /** Crea la factura (con sus líneas) y la vincula a los pagos indicados. */
   abstract crearFactura(
     clienteId: number,
@@ -109,6 +130,20 @@ export class PrismaPagoRepository extends PagoRepository {
     });
   }
 
+  async facturasDe(clienteId: number) {
+    const filas = await this.prisma.factura.findMany({
+      where: { clienteId },
+      include: incluirFactura,
+      orderBy: { fechaEmision: 'desc' },
+    });
+    return filas.map(aFactura);
+  }
+
+  async factura(id: number) {
+    const fila = await this.prisma.factura.findUnique({ where: { id }, include: incluirFactura });
+    return fila ? aFactura(fila) : null;
+  }
+
   private aPago(f: {
     id: number;
     reservaId: number | null;
@@ -120,4 +155,33 @@ export class PrismaPagoRepository extends PagoRepository {
   }): Pago {
     return { ...f, importe: Number(f.importe) };
   }
+}
+
+const incluirFactura = {
+  lineas: true,
+  cliente: { include: { empresa: true } },
+} satisfies Prisma.FacturaInclude;
+
+function aFactura(f: Prisma.FacturaGetPayload<{ include: typeof incluirFactura }>): Factura {
+  return {
+    id: f.id,
+    numero: f.numero,
+    fechaEmision: f.fechaEmision,
+    baseImponible: Number(f.baseImponible),
+    iva: Number(f.iva),
+    total: Number(f.total),
+    lineas: f.lineas.map((l) => ({
+      concepto: l.concepto,
+      cantidad: Number(l.cantidad),
+      precioUnitario: Number(l.precioUnitario),
+    })),
+    cliente: {
+      id: f.cliente.id,
+      nombre: f.cliente.nombre,
+      email: f.cliente.email,
+      nif: f.cliente.nif,
+      direccionFacturacion: f.cliente.direccionFacturacion,
+      empresa: f.cliente.empresa?.razonSocial ?? null,
+    },
+  };
 }

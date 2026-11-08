@@ -25,6 +25,10 @@ export interface EventoReserva {
   motivo?: 'CLIENTE' | 'PAGO_RECHAZADO' | 'CADUCADA';
   /** Solo en reserva.cancelada: importe a devolver según la política de cancelación */
   reembolso?: number;
+  /** Solo en reserva.cancelada: fracción que se devuelve (1 = todo, 0 = nada) */
+  fraccionReembolso?: number;
+  /** Horas pagadas con el plan de membresía (flujo 5b) */
+  horasPlan?: number;
 }
 
 export interface EventoPago {
