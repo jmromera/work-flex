@@ -100,6 +100,7 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 - **Bloqueos por mantenimiento**: se rechazan con 409 si pisan reservas activas; el presupuesto de disponibilidad ya los excluía.
 - **Reportes** calculados en la API (máximo 92 días) y exportables a CSV con BOM y `;` para que Excel en español lo abra bien.
 - **Gráficos**: una serie por gráfico con un solo color de datos validado (cobre `#B8702F` sobre lino), sin doble eje, con tooltip y tabla "Ver los datos" para accesibilidad.
+- **Recorrido por scroll en la portada** (extra tras la Fase 4): 120 fotogramas dibujados en un canvas fijo según el progreso del scroll (imágenes y no `video.currentTime`, que da tirones). Carga progresiva tras el evento `load` (1 de cada 8 primero) e imagen fija con "reducir movimiento".
 - **Seed con 30 días de historial** y entradas registradas, para que paneles y reportes tengan datos desde el primer arranque.
 
 ## 4. Módulos de la API y dónde se ve cada patrón
