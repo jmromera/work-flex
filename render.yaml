@@ -1,0 +1,41 @@
+# Blueprint de Render: un web service Node (API + web) y una base de datos PostgreSQL, ambos gratis.
+# En Render: New → Blueprint → este repositorio. Los secretos se generan solos; nada va en el repo.
+databases:
+  - name: workflex-db
+    plan: free
+    region: frankfurt
+    databaseName: workflex
+    user: workflex
+    postgresMajorVersion: '16'
+
+services:
+  - type: web
+    name: work-flex
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # --include=dev: la compilación necesita Vite, Nest CLI y la CLI de Prisma.
+    buildCommand: npm ci --include=dev && npm run build
+    # Las migraciones crean el esquema si la base es nueva; la API carga los datos de demo si está vacía.
+    startCommand: npm run db:deploy -w apps/api && node apps/api/dist/main.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    domains:
+      - work-flex.es
+      - www.work-flex.es
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: workflex-db
+          property: connectionString
+      - key: DB_POOL_MAX
+        value: '5'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: APP_BASE_URL
+        value: https://work-flex.es
+      - key: NODE_ENV
+        value: production

@@ -13,7 +13,11 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor(config: ConfigService) {
     // Prisma 7 se conecta a través de un "driver adapter" (aquí, el driver pg de Node).
     super({
-      adapter: new PrismaPg({ connectionString: config.getOrThrow<string>('DATABASE_URL') }),
+      // Pool pequeño: la base gratuita de Render admite pocas conexiones.
+      adapter: new PrismaPg({
+        connectionString: config.getOrThrow<string>('DATABASE_URL'),
+        max: Number(config.get<string>('DB_POOL_MAX') ?? 5),
+      }),
     });
   }
 
