@@ -9,14 +9,12 @@ Demo de **WorkFlex**, la plataforma de reservas de espacios de coworking diseña
 Necesitas Node 24, npm 11 y Docker Desktop.
 
 ```bash
-docker compose up -d            # PostgreSQL 16 en el puerto 5432
-cp .env.example apps/api/.env   # variables de entorno de la API
-npm install                     # instala las dos apps y genera el cliente de Prisma
-npm run db:migrate              # crea las tablas (incluida la restricción de no solapamiento)
-npm run dev                     # API en :3000 y web en http://localhost:5180
+docker compose up -d   # PostgreSQL 16 en el puerto 5432
+npm install            # instala las dos apps y genera el cliente de Prisma
+npm run dev            # API en :3000 y web en http://localhost:5180
 ```
 
-Al arrancar, la API carga sola los datos de demo si la base está vacía.
+`npm run dev` crea `apps/api/.env` a partir de `.env.example` si no existe y aplica las migraciones pendientes. Después, la API carga sola los datos de demo si la base está vacía.
 
 - Web: http://localhost:5180
 - Documentación de la API (Swagger): http://localhost:3000/api/docs
