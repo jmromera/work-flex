@@ -2,8 +2,6 @@ import { Link, useLocation } from 'react-router-dom';
 import css from './Proximamente.module.css';
 
 const TITULOS: Record<string, string> = {
-  '/entrar': 'Entrar',
-  '/reservas': 'Tus reservas',
   '/plan': 'Tu plan',
   '/perfil': 'Tu perfil',
 };
@@ -11,7 +9,7 @@ const TITULOS: Record<string, string> = {
 /** Pantallas que llegan en las fases siguientes del plan (login, reservas, plan, perfil, detalle). */
 export default function Proximamente() {
   const { pathname } = useLocation();
-  const titulo = TITULOS[pathname] ?? 'Detalle del espacio';
+  const titulo = TITULOS[pathname] ?? 'Página no encontrada';
   return (
     <section className={css.pagina}>
       <h1>{titulo}</h1>

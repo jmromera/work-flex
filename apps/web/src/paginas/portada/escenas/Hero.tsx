@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Buscador } from '../../../componentes/buscador/Buscador';
+import { ProximaReserva } from '../../../componentes/proxima/ProximaReserva';
 import { franjaPorDefecto } from '../../../utilidades/fechas';
 import { aParams } from '../../../utilidades/busqueda';
 import { gsap, useGSAP } from '../movimiento';
@@ -60,6 +61,7 @@ export function Hero({ movimiento }: { movimiento: boolean }) {
           que lo necesitas, desde media hora.
         </p>
         <div data-entrada>
+          <ProximaReserva />
           <Buscador
             variante="hero"
             inicial={{ sedeId: 1, ...franjaPorDefecto() }}

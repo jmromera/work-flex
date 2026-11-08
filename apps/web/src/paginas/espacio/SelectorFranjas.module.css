@@ -1,0 +1,95 @@
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 560px) {
+  .rejilla {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.celda {
+  position: relative;
+  height: 3.1rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva);
+}
+
+.celda:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+/* Las horas en punto llevan su etiqueta arriba a la izquierda */
+.etiqueta {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.libre {
+  background: #e4e8de;
+  border-color: #c9d2c0;
+  color: #3f4a37;
+}
+
+.ocupada {
+  background: repeating-linear-gradient(135deg, #ecd3ca 0 6px, #e4c3b7 6px 12px);
+  border-color: #ddb3a5;
+  color: #8a3f2c;
+  cursor: not-allowed;
+}
+
+.pasada {
+  background: #ece5dc;
+  color: #a39383;
+  cursor: not-allowed;
+}
+
+.seleccionada {
+  background: var(--cafe);
+  border-color: var(--nogal);
+  color: var(--lino);
+}
+
+.marca {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--caramelo);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leyenda span {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+}

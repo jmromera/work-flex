@@ -1,0 +1,168 @@
+/* Estilo propio de "otra empresa": gris neutro y azul pizarra, nada de madera. */
+.fondo {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  background: #eef0f3;
+  color: #1d2533;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.caja {
+  width: min(100%, 25rem);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 40px -12px rgb(29 37 51 / 0.25);
+  overflow: hidden;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid #e3e6eb;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: #3b4a6b;
+}
+
+.entorno {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #7a5a00;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cargando {
+  padding: 2rem 1.25rem;
+  color: #5d6678;
+}
+
+.cuerpo {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.cuerpo h1 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.25rem;
+}
+
+.comercio {
+  margin: 0;
+  color: #5d6678;
+  font-size: 0.9rem;
+}
+
+.importe {
+  font-size: 2.25rem !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.concepto {
+  margin: 0 0 0.5rem;
+  color: #5d6678;
+  font-size: 0.9rem;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0; /* un fieldset no encoge por debajo de su contenido si no se le dice */
+  margin: 0 0 0.5rem;
+  padding: 0.9rem;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+}
+
+.tarjeta legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.3rem;
+  font-size: 0.8rem;
+  color: #5d6678;
+}
+
+.tarjeta input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: #1d2533;
+  font: inherit;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.pagar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 8px;
+  background: #3b4a6b;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagar:hover:not(:disabled) {
+  background: #2c3852;
+}
+
+.secundario {
+  min-height: 2.6rem;
+  border: 1px solid #d5d9e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #9a2f22;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pagar:disabled,
+.secundario:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.nota {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: #6b7486;
+}
+
+.pie {
+  padding: 0.7rem 1.25rem;
+  border-top: 1px solid #e3e6eb;
+  background: #f7f8fa;
+  font-size: 0.75rem;
+  color: #8a92a3;
+}

@@ -85,6 +85,8 @@ describe('POST /api/v1/reservas', () => {
   });
 
   it('diez peticiones simultáneas que se pisan: exactamente una reserva creada', async () => {
+    // Todas duran 2 h y empiezan entre las 09:00 y las 10:30, así que todas comparten 10:30–11:00:
+    // se solapan entre sí dos a dos y solo una puede ganar. (09:00–11:00 y 11:00–13:00 NO se solapan.)
     const horas = [
       '09:00',
       '09:30',
@@ -95,7 +97,7 @@ describe('POST /api/v1/reservas', () => {
       '10:00',
       '09:00',
       '10:30',
-      '11:00',
+      '10:00',
     ];
     const respuestas = await Promise.all(
       horas.map((h) => {
@@ -104,9 +106,12 @@ describe('POST /api/v1/reservas', () => {
         return reservar(1002, dia(32), h, fin);
       }),
     );
-    const creadas = respuestas.filter((r) => r.status === 201);
-    expect(creadas).toHaveLength(1);
-    expect(respuestas.every((r) => r.status === 201 || r.status === 409)).toBe(true);
+    const estados = respuestas.map((r) => r.status).sort();
+    // Exactamente una gana (201) y el resto recibe 409 con alternativas; nunca un 500.
+    expect(estados, JSON.stringify(respuestas.map((r) => r.body))).toEqual([
+      201,
+      ...Array(9).fill(409),
+    ]);
   });
 
   it('sin sesión → 401', async () => {

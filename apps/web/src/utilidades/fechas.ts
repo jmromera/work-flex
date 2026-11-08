@@ -59,3 +59,27 @@ export function fechaLarga(fecha: string): string {
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(a, m - 1, d)));
 }
+
+// ── Instantes que devuelve la API (ISO en UTC) mostrados en la hora de Madrid ──
+
+/** "10:00" */
+export const horaDe = (iso: string) =>
+  new Intl.DateTimeFormat('es-ES', {
+    timeZone: ZONA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso));
+
+/** "2026-11-10" (fecha local de Madrid) */
+export const fechaDe = (iso: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(new Date(iso));
+
+/** "hoy", "mañana" o "martes, 10 de noviembre" */
+export function diaRelativo(iso: string): string {
+  const fecha = fechaDe(iso);
+  const hoy = ahoraEnMadrid().fecha;
+  if (fecha === hoy) return 'hoy';
+  if (fecha === sumarDias(hoy, 1)) return 'mañana';
+  return fechaLarga(fecha);
+}

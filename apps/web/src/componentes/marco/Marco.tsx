@@ -1,7 +1,8 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CalendarDays, Coffee, House, Ticket, UserRound } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useOutlet } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { useSesion } from '../../api/sesion';
 import css from './Marco.module.css';
 
 /**
@@ -21,20 +22,21 @@ export function Marco() {
   return (
     <div className={css.marco}>
       <Cabecera sobreImagen={enPortada} />
-      <AnimatePresence mode="wait">
-        {/* Solo opacidad: un transform aquí rompería las escenas fijadas con GSAP en la portada. */}
-        <motion.main
-          key={pathname}
-          id="contenido"
-          className={css.contenido}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-        >
-          <Suspense fallback={null}>{outlet}</Suspense>
-        </motion.main>
-      </AnimatePresence>
+      {/*
+        Transición de entrada (fundido) al cambiar de página. Sin animación de salida a propósito:
+        una página "saliente" seguiría montada viendo ya la URL nueva y podría redirigir por su cuenta.
+        Solo opacidad: un transform aquí rompería las escenas fijadas con GSAP en la portada.
+      */}
+      <motion.main
+        key={pathname}
+        id="contenido"
+        className={css.contenido}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <Suspense fallback={null}>{outlet}</Suspense>
+      </motion.main>
       {!enPortada && <Pie />}
       <BarraInferior />
     </div>
@@ -67,11 +69,38 @@ function Cabecera({ sobreImagen }: { sobreImagen: boolean }) {
         <NavLink to="/buscar">Buscar espacio</NavLink>
         <a href="/#sedes">Sedes</a>
         <a href="/#planes">Planes</a>
-        <NavLink to="/entrar" className={css.entrar}>
-          Entrar
-        </NavLink>
+        <Cuenta />
       </nav>
     </header>
+  );
+}
+
+/** Entrar, o el nombre del usuario con sus reservas y "Salir". */
+function Cuenta() {
+  const { usuario, salir } = useSesion();
+  const navegar = useNavigate();
+  if (!usuario) {
+    return (
+      <NavLink to="/entrar" className={css.entrar}>
+        Entrar
+      </NavLink>
+    );
+  }
+  return (
+    <>
+      {usuario.rol === 'CLIENTE' && <NavLink to="/reservas">Mis reservas</NavLink>}
+      <span className={css.usuario}>{usuario.nombre.split(' ')[0]}</span>
+      <button
+        type="button"
+        className={css.entrar}
+        onClick={() => {
+          salir();
+          navegar('/');
+        }}
+      >
+        Salir
+      </button>
+    </>
   );
 }
 
