@@ -1,0 +1,219 @@
+@startuml diagrama-clases
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #34495E
+  ArrowColor #34495E
+}
+skinparam packageStyle rectangle
+title WorkFlex - Diagrama de clases (modelo de dominio)
+
+package "Usuarios y membresías" {
+  abstract class Usuario {
+    - id : UUID
+    - nombre : String
+    - email : String
+    - passwordHash : String
+    - telefono : String
+    - activo : boolean
+    + iniciarSesion(email, password) : boolean
+    + actualizarPerfil(datos) : void
+  }
+  class Cliente {
+    - nif : String
+    - direccionFacturacion : String
+    + reservar(espacio, inicio, fin) : Reserva
+    + cancelarReserva(reserva) : void
+    + membresiaActiva() : Membresia
+  }
+  class GestorSede {
+    + gestionarEspacio(espacio) : void
+    + verReservasDelDia(fecha) : List<Reserva>
+  }
+  class Administrador {
+    + gestionarSede(sede) : void
+    + gestionarPlanes(plan) : void
+    + generarReporte(tipo, periodo) : Reporte
+  }
+  class Empresa {
+    - cif : String
+    - razonSocial : String
+    + empleados() : List<Cliente>
+  }
+  class Membresia {
+    - fechaInicio : Date
+    - fechaFin : Date
+    - estado : EstadoMembresia
+    - horasConsumidas : int
+    + estaVigente() : boolean
+    + horasDisponibles() : int
+    + renovar() : void
+    + cambiarPlan(plan) : void
+  }
+  class PlanMembresia {
+    - nombre : String
+    - precioMensual : decimal
+    - horasIncluidas : int
+    - descuentoReservas : decimal
+    - accesoTodasSedes : boolean
+  }
+  enum EstadoMembresia {
+    ACTIVA
+    SUSPENDIDA
+    CANCELADA
+    CADUCADA
+  }
+}
+
+package "Sedes y espacios" {
+  class Sede {
+    - id : UUID
+    - nombre : String
+    - direccion : String
+    - ciudad : String
+    - horarioApertura : Time
+    - horarioCierre : Time
+    - zonaHoraria : String
+    + espaciosDisponibles(inicio, fin, tipo) : List<Espacio>
+    + ocupacion(fecha) : decimal
+  }
+  abstract class Espacio {
+    - codigo : String
+    - capacidad : int
+    - precioHora : decimal
+    - estado : EstadoEspacio
+    + estaDisponible(inicio, fin) : boolean
+    + {abstract} calcularPrecio(inicio, fin) : decimal
+  }
+  class PuestoFlexible {
+    - zona : String
+    + calcularPrecio(inicio, fin) : decimal
+  }
+  class DespachoPrivado {
+    - numPuestos : int
+    - precioMensual : decimal
+    + calcularPrecio(inicio, fin) : decimal
+  }
+  class SalaReuniones {
+    - tieneVideoconferencia : boolean
+    + calcularPrecio(inicio, fin) : decimal
+  }
+  class Equipamiento {
+    - nombre : String
+    - descripcion : String
+  }
+  enum EstadoEspacio {
+    OPERATIVO
+    MANTENIMIENTO
+    FUERA_DE_SERVICIO
+  }
+}
+
+package "Reservas y accesos" {
+  class Reserva {
+    - id : UUID
+    - fechaInicio : DateTime
+    - fechaFin : DateTime
+    - estado : EstadoReserva
+    - importe : decimal
+    - codigoAcceso : String
+    + confirmar() : void
+    + cancelar() : void
+    + checkIn() : RegistroAcceso
+    + seSolapaCon(inicio, fin) : boolean
+  }
+  enum EstadoReserva {
+    PENDIENTE
+    CONFIRMADA
+    EN_CURSO
+    COMPLETADA
+    CANCELADA
+  }
+  class RegistroAcceso {
+    - entrada : DateTime
+    - salida : DateTime
+    - metodo : MetodoAcceso
+  }
+  enum MetodoAcceso {
+    QR
+    NFC
+    RECEPCION
+  }
+}
+
+package "Facturación y pagos" {
+  class Pago {
+    - id : UUID
+    - importe : decimal
+    - fecha : DateTime
+    - estado : EstadoPago
+    - referenciaPasarela : String
+    + procesar() : boolean
+    + reembolsar() : void
+  }
+  enum EstadoPago {
+    PENDIENTE
+    COMPLETADO
+    FALLIDO
+    REEMBOLSADO
+  }
+  interface MetodoPago {
+    + cobrar(importe) : ResultadoPago
+    + reembolsar(referencia) : boolean
+  }
+  class Factura {
+    - numero : String
+    - fechaEmision : Date
+    - baseImponible : decimal
+    - iva : decimal
+    - total : decimal
+    + calcularTotal() : decimal
+    + generarPDF() : byte[]
+  }
+  class LineaFactura {
+    - concepto : String
+    - cantidad : int
+    - precioUnitario : decimal
+    + subtotal() : decimal
+  }
+}
+
+' --- Herencia ---
+Usuario <|-- Cliente
+Usuario <|-- GestorSede
+Usuario <|-- Administrador
+Espacio <|-- PuestoFlexible
+Espacio <|-- DespachoPrivado
+Espacio <|-- SalaReuniones
+
+' --- Usuarios y membresías ---
+Empresa "0..1" o-- "1..*" Cliente : emplea >
+Cliente "1" -- "0..*" Membresia : contrata >
+Membresia "0..*" --> "1" PlanMembresia : se basa en >
+Membresia ..> EstadoMembresia
+GestorSede "1..*" -- "1" Sede : gestiona >
+
+' --- Sedes y espacios ---
+Sede "1" *-- "1..*" Espacio : contiene >
+Espacio "0..*" o-- "0..*" Equipamiento : dispone de >
+Espacio ..> EstadoEspacio
+
+' --- Reservas ---
+Cliente "1" -- "0..*" Reserva : realiza >
+Reserva "0..*" --> "1" Espacio : sobre >
+Reserva ..> EstadoReserva
+Cliente "1" -- "0..*" RegistroAcceso : genera >
+RegistroAcceso "0..*" --> "0..1" Reserva : asociado a >
+RegistroAcceso "0..*" --> "1" Sede : en >
+RegistroAcceso ..> MetodoAcceso
+
+' --- Facturación ---
+Reserva "1" -- "0..1" Pago : se abona con >
+Membresia "1" -- "0..*" Pago : cuotas >
+Pago ..> EstadoPago
+Pago --> MetodoPago : usa >
+Pago "1..*" -- "1" Factura : justificado en >
+Cliente "1" -- "0..*" Factura : recibe >
+Factura "1" *-- "1..*" LineaFactura : compuesta de >
+@enduml

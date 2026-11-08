@@ -1,0 +1,87 @@
+@startuml secuencia-reserva
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam participant {
+  BackgroundColor #FDFDFD
+  BorderColor #34495E
+}
+autonumber
+title WorkFlex - Diagrama de secuencia: reservar un espacio
+
+actor Cliente
+boundary "App / Web" as UI
+control "ReservaController" as RC
+control "ReservaService" as RS
+control "DisponibilidadService" as DS
+entity "ReservaRepository" as RR
+database "Base de datos" as BD
+control "PagoService" as PS
+participant "Pasarela de pagos\n(externa)" as PP
+control "NotificacionService" as NS
+
+== Búsqueda ==
+Cliente -> UI : Busca sede, fecha, franja y tipo
+UI -> RC : GET /api/v1/espacios/disponibilidad
+RC -> DS : buscarLibres(sede, inicio, fin, tipo)
+DS -> RR : findSolapadas(sede, inicio, fin)
+RR -> BD : SELECT reservas solapadas
+BD --> RR : resultado
+RR --> DS : reservas ocupadas
+DS --> RC : espacios libres
+RC --> UI : 200 OK [lista de espacios]
+UI --> Cliente : Muestra espacios y precios
+
+== Reserva y pago ==
+Cliente -> UI : Selecciona espacio y confirma
+UI -> RC : POST /api/v1/reservas
+activate RC
+RC -> RS : crearReserva(cliente, espacio, inicio, fin)
+activate RS
+RS -> DS : estaDisponible(espacio, inicio, fin)
+DS --> RS : resultado
+
+alt Espacio disponible
+  RS -> RS : calcularPrecio()
+  opt Cliente con membresía vigente
+    RS -> RS : aplicarDescuento(membresia)
+  end
+  RS -> RR : guardar(reserva [PENDIENTE], bloqueo 10 min)
+  RR -> BD : INSERT reserva (transacción)
+  RS -> PS : iniciarPago(reserva, importe)
+  activate PS
+  PS -> PP : crearIntencionPago(importe)
+  PP --> PS : idPago
+  PS --> RS : idPago
+  deactivate PS
+  RS --> RC : reserva pendiente + idPago
+  RC --> UI : 201 Created
+  UI --> Cliente : Formulario de pago
+  Cliente -> PP : Introduce datos de tarjeta
+  PP -> PS : webhook resultado del pago
+  activate PS
+
+  alt Pago aceptado
+    PS -> RS : confirmarReserva(idReserva)
+    RS -> RR : actualizar(estado = CONFIRMADA)
+    RR -> BD : UPDATE reserva
+    RS -> PS : generarFactura(reserva)
+    RS ->> NS : notificar(confirmación + QR de acceso)
+    NS -->> Cliente : Email / push con QR
+    UI --> Cliente : Reserva confirmada
+  else Pago rechazado o tiempo agotado
+    PS -> RS : cancelarReserva(idReserva)
+    RS -> RR : actualizar(estado = CANCELADA)
+    RR -> BD : UPDATE reserva (libera el espacio)
+    UI --> Cliente : Pago rechazado, reintentar
+  end
+  deactivate PS
+
+else Espacio ya ocupado
+  RS --> RC : ConflictoReservaException
+  RC --> UI : 409 Conflict
+  UI --> Cliente : Espacio no disponible,\nofrece lista de espera o alternativas
+end
+deactivate RS
+deactivate RC
+@enduml
