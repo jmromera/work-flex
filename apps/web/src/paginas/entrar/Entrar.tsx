@@ -22,7 +22,7 @@ type Datos = z.infer<ReturnType<typeof esquema>>;
 
 /** Adónde ir tras entrar: a donde estaba, o a la pantalla principal de su rol. */
 const destino = (rol: string, volver: string | null) =>
-  volver || (rol === 'CLIENTE' ? '/reservas' : '/');
+  volver || { CLIENTE: '/reservas', GESTOR: '/panel', ADMIN: '/reportes' }[rol] || '/';
 
 const CUENTAS_DEMO = [
   { email: 'cliente@workflex.demo', quien: 'Lucía, clienta con plan Flex' },

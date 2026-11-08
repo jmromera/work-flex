@@ -1,0 +1,126 @@
+.pagina {
+  display: grid;
+  gap: 1.1rem;
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) var(--gutter) 3rem;
+}
+
+.pagina > * {
+  min-width: 0; /* en una rejilla, los hijos no encogen por debajo de su contenido sin esto */
+}
+
+.pagina h1 {
+  margin: 0;
+  font-size: var(--t-xl);
+}
+
+.volver {
+  width: fit-content;
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+
+.intro {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.camara {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.botonCamara {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.4rem;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--espresso);
+  color: var(--lino);
+  font-size: var(--t-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.visor {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radio-lg);
+  overflow: hidden;
+  background: #000;
+}
+
+.visor video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.marco {
+  position: absolute;
+  inset: 18%;
+  border: 3px solid var(--caramelo);
+  border-radius: var(--radio);
+  box-shadow: 0 0 0 999px rgb(0 0 0 / 0.35);
+}
+
+.formulario {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.formulario label {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.fila {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.formulario > * {
+  min-width: 0;
+}
+
+.fila input {
+  flex: 1;
+  width: 100%; /* sin esto, el ancho natural del campo (unos 20 caracteres) desborda en móvil */
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--lino);
+  font-size: var(--t-lg);
+  letter-spacing: 0.08em;
+}
+
+.fila button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: var(--cafe);
+  color: var(--lino);
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,5 +1,14 @@
 import { motion } from 'framer-motion';
-import { CalendarDays, Coffee, House, Ticket, UserRound } from 'lucide-react';
+import {
+  CalendarDays,
+  ChartColumn,
+  Coffee,
+  House,
+  LayoutDashboard,
+  ScanLine,
+  Ticket,
+  UserRound,
+} from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSesion } from '../../api/sesion';
@@ -46,6 +55,8 @@ export function Marco() {
 function Cabecera({ sobreImagen }: { sobreImagen: boolean }) {
   // En la portada la cabecera va transparente sobre el vídeo y se vuelve sólida al bajar.
   const [bajado, setBajado] = useState(false);
+  const { usuario } = useSesion();
+  const esPersonal = usuario?.rol === 'GESTOR' || usuario?.rol === 'ADMIN';
   useEffect(() => {
     if (!sobreImagen) return;
     const comprobar = () => setBajado(window.scrollY > window.innerHeight * 0.85);
@@ -66,9 +77,13 @@ function Cabecera({ sobreImagen }: { sobreImagen: boolean }) {
         WorkFlex
       </Link>
       <nav className={css.nav} aria-label="Principal">
-        <NavLink to="/buscar">Buscar espacio</NavLink>
-        <a href="/#sedes">Sedes</a>
-        <a href="/#planes">Planes</a>
+        {!esPersonal && (
+          <>
+            <NavLink to="/buscar">Buscar espacio</NavLink>
+            <a href="/#sedes">Sedes</a>
+            <a href="/#planes">Planes</a>
+          </>
+        )}
         <Cuenta />
       </nav>
     </header>
@@ -92,6 +107,15 @@ function Cuenta() {
         <>
           <NavLink to="/reservas">Mis reservas</NavLink>
           <NavLink to="/plan">Tu plan</NavLink>
+        </>
+      )}
+      {usuario.rol === 'ADMIN' && <NavLink to="/reportes">Reportes</NavLink>}
+      {usuario.rol !== 'CLIENTE' && (
+        <>
+          <NavLink to="/panel" end>
+            Panel de sede
+          </NavLink>
+          <NavLink to="/panel/validar">Validar acceso</NavLink>
         </>
       )}
       <NavLink to="/perfil" className={css.usuario}>
@@ -133,12 +157,24 @@ export function Pie() {
 }
 
 function BarraInferior() {
-  const enlaces = [
-    { a: '/', texto: 'Inicio', Icono: House },
-    { a: '/reservas', texto: 'Reservas', Icono: CalendarDays },
-    { a: '/plan', texto: 'Plan', Icono: Ticket },
-    { a: '/perfil', texto: 'Perfil', Icono: UserRound },
-  ];
+  const { usuario } = useSesion();
+  // El cliente ve sus cuatro secciones; el personal de la sede, sus herramientas.
+  const enlaces =
+    usuario?.rol === 'GESTOR' || usuario?.rol === 'ADMIN'
+      ? [
+          { a: '/', texto: 'Inicio', Icono: House },
+          usuario.rol === 'ADMIN'
+            ? { a: '/reportes', texto: 'Reportes', Icono: ChartColumn }
+            : { a: '/panel', texto: 'Panel', Icono: LayoutDashboard },
+          { a: '/panel/validar', texto: 'Validar', Icono: ScanLine },
+          { a: '/perfil', texto: 'Perfil', Icono: UserRound },
+        ]
+      : [
+          { a: '/', texto: 'Inicio', Icono: House },
+          { a: '/reservas', texto: 'Reservas', Icono: CalendarDays },
+          { a: '/plan', texto: 'Plan', Icono: Ticket },
+          { a: '/perfil', texto: 'Perfil', Icono: UserRound },
+        ];
   return (
     <nav className={css.barraInferior} aria-label="Secciones">
       {enlaces.map(({ a, texto, Icono }) => (
