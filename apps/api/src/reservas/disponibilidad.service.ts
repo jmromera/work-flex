@@ -54,16 +54,29 @@ export class DisponibilidadService {
   }
 
   /** ¿Está libre este espacio en esta franja? (primera comprobación del diagrama de secuencia). */
-  async estaDisponible(espacio: Espacio, inicio: Date, fin: Date): Promise<boolean> {
-    return (await this.filtrarLibres([espacio], inicio, fin)).length === 1;
+  async estaDisponible(
+    espacio: Espacio,
+    inicio: Date,
+    fin: Date,
+    excluirReservaId?: number,
+  ): Promise<boolean> {
+    return (await this.filtrarLibres([espacio], inicio, fin, excluirReservaId)).length === 1;
   }
 
-  async filtrarLibres(espacios: Espacio[], inicio: Date, fin: Date): Promise<Espacio[]> {
+  async filtrarLibres(
+    espacios: Espacio[],
+    inicio: Date,
+    fin: Date,
+    excluirReservaId?: number,
+  ): Promise<Espacio[]> {
     const operativos = espacios.filter((e) => e.estaOperativo());
     const ocupados = await this.ocupacionesEntre(
       operativos.map((e) => e.id),
       inicio,
       fin,
+      {
+        excluirReservaId,
+      },
     );
     const idsOcupados = new Set(ocupados.map((o) => o.espacioId));
     return operativos.filter((e) => !idsOcupados.has(e.id));
@@ -149,16 +162,71 @@ export class DisponibilidadService {
     );
   }
 
+  /**
+   * Alternativas cuando la franja está ocupada (409): otros espacios libres del mismo tipo en la
+   * sede y, para el mismo espacio, las franjas de igual duración más cercanas que estén libres.
+   */
+  async alternativas(espacio: Espacio, inicio: Date, fin: Date) {
+    const sede = await this.sedes.obtenerSede(espacio.sedeId);
+    const mismoTipo = (
+      await this.sedes.listarEspacios({ sedeId: sede.id, tipo: espacio.tipo })
+    ).filter((e) => e.id !== espacio.id && e.capacidad >= Math.min(espacio.capacidad, 2));
+    const espacios = (await this.filtrarLibres(mismoTipo, inicio, fin)).map((e) => e.id);
+
+    const duracion = fin.getTime() - inicio.getTime();
+    const franjas: { inicio: Date; fin: Date }[] = [];
+    for (const desplazamiento of [1, -1, 2, -2, 3, -3]) {
+      const i = new Date(inicio.getTime() + desplazamiento * 3_600_000);
+      const f = new Date(i.getTime() + duracion);
+      if (i.getTime() <= Date.now() || !sede.abiertaDurante(i, f)) continue;
+      if (await this.estaDisponible(espacio, i, f)) franjas.push({ inicio: i, fin: f });
+      if (franjas.length === 2) break;
+    }
+    const zona = sede.zonaHoraria;
+    return {
+      alternativas: espacios,
+      franjasCercanas: franjas.map((x) => ({
+        desde: horaLocal(x.inicio, zona),
+        hasta: horaLocal(x.fin, zona),
+      })),
+    };
+  }
+
+  /** Precio y disponibilidad de una franja concreta (desglose en vivo del detalle del espacio). */
+  async presupuesto(
+    espacioId: number,
+    fecha: string,
+    desde: string,
+    hasta: string,
+    perfil: PerfilTarifa = {},
+  ) {
+    const espacio = await this.sedes.obtenerEspacio(espacioId);
+    const sede = await this.sedes.obtenerSede(espacio.sedeId);
+    const inicio = fechaEnZona(fecha, desde, sede.zonaHoraria);
+    const fin = fechaEnZona(fecha, hasta, sede.zonaHoraria);
+    this.validarFranja(sede, inicio, fin);
+    return {
+      disponible: await this.estaDisponible(espacio, inicio, fin),
+      precio: this.calculadora.calcular({ espacio, inicio, fin }, perfil),
+    };
+  }
+
   private async ocupacionesEntre(
     espacioIds: number[],
     desde: Date,
     hasta: Date,
-    { paraMostrar = false } = {},
+    {
+      paraMostrar = false,
+      excluirReservaId,
+    }: { paraMostrar?: boolean; excluirReservaId?: number } = {},
   ) {
     if (espacioIds.length === 0) return [];
     const conMotivo = paraMostrar;
     const [reservas, bloqueos] = await Promise.all([
-      this.reservas.buscarSolapadas(espacioIds, desde, hasta, paraMostrar),
+      this.reservas.buscarSolapadas(espacioIds, desde, hasta, {
+        incluirCompletadas: paraMostrar,
+        excluirId: excluirReservaId,
+      }),
       this.sedes.bloqueosEntre(espacioIds, desde, hasta),
     ]);
     const marcar = (lista: Intervalo[], motivo: 'reserva' | 'bloqueo') =>
@@ -168,7 +236,8 @@ export class DisponibilidadService {
     );
   }
 
-  private validarFranja(sede: Sede, inicio: Date, fin: Date) {
+  /** Reglas de una franja válida: fin posterior al inicio, en el futuro y dentro del horario. */
+  validarFranja(sede: Sede, inicio: Date, fin: Date) {
     if (!(fin > inicio))
       throw new BadRequestException('La hora de fin debe ser posterior a la de inicio');
     if (inicio.getTime() < Date.now()) {

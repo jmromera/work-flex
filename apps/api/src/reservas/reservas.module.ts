@@ -4,16 +4,24 @@ import { DisponibilidadService } from './disponibilidad.service.js';
 import { EspaciosController } from './espacios.controller.js';
 import { CalculadoraPrecio } from './precios/calculadora-precio.js';
 import { PrismaReservaRepository, ReservaRepository } from './reserva.repository.js';
+import { ReservasController } from './reservas.controller.js';
+import { ReservasService } from './reservas.service.js';
+import { ReservasTareas } from './reservas.tareas.js';
 
-/** Módulo de reservas y disponibilidad. Usa el módulo de sedes solo a través de SedesService. */
+/**
+ * Módulo de reservas y disponibilidad. Usa el módulo de sedes solo a través de SedesService
+ * y avisa al resto (pagos, notificaciones, auditoría) con eventos, sin depender de ellos.
+ */
 @Module({
   imports: [SedesModule],
-  controllers: [EspaciosController],
+  controllers: [EspaciosController, ReservasController],
   providers: [
+    ReservasService,
+    ReservasTareas,
     DisponibilidadService,
     CalculadoraPrecio,
     { provide: ReservaRepository, useClass: PrismaReservaRepository },
   ],
-  exports: [DisponibilidadService, CalculadoraPrecio],
+  exports: [ReservasService, DisponibilidadService, CalculadoraPrecio],
 })
 export class ReservasModule {}

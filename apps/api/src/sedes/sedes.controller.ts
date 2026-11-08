@@ -1,8 +1,10 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Publico } from '../comun/seguridad/seguridad.js';
 import { SedesService } from './sedes.service.js';
 
 @ApiTags('sedes')
+@Publico()
 @Controller('sedes')
 export class SedesController {
   constructor(private readonly sedes: SedesService) {}
