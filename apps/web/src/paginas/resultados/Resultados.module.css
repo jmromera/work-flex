@@ -1,0 +1,79 @@
+.pagina {
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 3rem;
+}
+
+.filtros {
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border-radius: var(--radio-lg);
+  background:
+    linear-gradient(rgb(255 251 245 / 0.92), rgb(255 251 245 / 0.92)), var(--textura-madera);
+  box-shadow: var(--sombra-sm);
+}
+
+.titulo {
+  font-size: var(--t-xl);
+  margin-bottom: 1rem;
+}
+
+.resultados {
+  margin-top: 1.75rem;
+}
+
+.resumen {
+  min-height: 1.6em;
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+}
+
+.resumen strong {
+  color: var(--texto);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  transition: opacity var(--medio) var(--curva);
+}
+
+.aviso {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border-left: 3px solid var(--caramelo);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+}
+
+.aviso p {
+  margin: 0 0 0.75rem;
+}
+
+.aviso button,
+.sugerencias button {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--cafe);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cafe);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--rapido),
+    color var(--rapido);
+}
+
+.aviso button:hover,
+.sugerencias button:hover {
+  background: var(--cafe);
+  color: var(--lino);
+}
+
+.sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

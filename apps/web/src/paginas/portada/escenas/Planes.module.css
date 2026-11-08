@@ -1,0 +1,174 @@
+/* La mesa: nogal con vetas (textura generada en CSS) y una luz cálida desde arriba */
+.planes {
+  padding: clamp(4rem, 10vw, 8rem) var(--gutter);
+  color: var(--lino);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(200 145 90 / 0.35), transparent 60%),
+    var(--textura-madera), linear-gradient(#5a3a24, #3b2617);
+  background-size:
+    auto,
+    600px 240px,
+    auto;
+}
+
+.cabecera {
+  width: min(100%, var(--ancho-max));
+  margin: 0 auto 3rem;
+}
+
+.titulo {
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  max-width: 14ch;
+}
+
+.intro {
+  max-width: 34rem;
+  margin: 0;
+  color: #eadccb;
+  font-size: var(--t-lg);
+}
+
+.mesa {
+  display: grid;
+  gap: 1.75rem;
+  width: min(100%, 64rem);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 820px) {
+  .mesa {
+    grid-template-columns: 1fr 1.12fr 1fr;
+    align-items: center;
+  }
+}
+
+.mesa > li {
+  perspective: 1200px;
+}
+
+/* Tarjeta con dos caras que se gira en 3D */
+.tarjeta {
+  position: relative;
+  min-height: 21rem;
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--curva);
+}
+
+.destacado .tarjeta {
+  min-height: 23rem;
+}
+
+.girada {
+  transform: rotateY(180deg);
+}
+
+.cara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.6rem 1.5rem;
+  border-radius: var(--radio);
+  background: var(--textura-lino), var(--lino);
+  color: var(--texto);
+  box-shadow:
+    0 30px 40px -20px rgb(0 0 0 / 0.55),
+    0 2px 4px rgb(43 29 20 / 0.2);
+  backface-visibility: hidden;
+}
+
+.destacado .cara {
+  outline: 2px solid var(--caramelo);
+  outline-offset: -8px;
+}
+
+.dorso {
+  transform: rotateY(180deg);
+  background: var(--textura-lino), #f3e6d4;
+}
+
+.cara h3 {
+  font-size: var(--t-xl);
+  margin: 0 0 0.25rem;
+}
+
+.sello {
+  align-self: flex-start;
+  margin-bottom: 0.9rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--caramelo);
+  color: var(--espresso);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.precio {
+  margin: 0 0 0.8rem;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.precio small {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.descripcion {
+  margin: 0 0 1.25rem;
+  color: var(--texto-suave);
+}
+
+.detalles {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.detalles dt {
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.detalles dd {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-lg);
+  font-weight: 600;
+}
+
+.boton {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--cafe);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cafe);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--rapido),
+    color var(--rapido);
+}
+
+.boton:hover {
+  background: var(--cafe);
+  color: var(--lino);
+}
+
+.destacado .boton {
+  background: var(--cafe);
+  color: var(--lino);
+}
+
+.destacado .boton:hover {
+  background: var(--nogal);
+}

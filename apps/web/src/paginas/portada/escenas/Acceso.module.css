@@ -1,0 +1,167 @@
+.acceso {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+  width: min(100%, var(--ancho-max));
+  margin: 0 auto;
+  padding: clamp(4rem, 10vw, 8rem) var(--gutter);
+}
+
+@media (min-width: 900px) {
+  .acceso {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+.titulo {
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  max-width: 11ch;
+}
+
+/* Los tres pasos sí son una secuencia: numeración real en serif */
+.pasos {
+  display: grid;
+  gap: 1.4rem;
+  margin: 2rem 0 2.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  column-gap: 0.75rem;
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  grid-row: span 2;
+  font-family: var(--fuente-titulo);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--roble);
+}
+
+.pasos h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+.pasos p {
+  margin: 0;
+  color: var(--texto-suave);
+  max-width: 30rem;
+}
+
+.cta {
+  display: inline-block;
+  padding: 0.95rem 1.6rem;
+  border-radius: var(--radio-sm);
+  background: var(--cafe);
+  color: var(--lino);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--sombra);
+  transition: background var(--rapido) var(--curva);
+}
+
+.cta:hover {
+  background: var(--nogal);
+}
+
+/* Impresora de tickets: una ranura de latón de la que sale el ticket */
+.impresora {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 20rem);
+  perspective: 1000px;
+}
+
+.ranura {
+  position: relative;
+  z-index: 2;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(#8a6a3e, #c8a46a 45%, #6e5230);
+  box-shadow:
+    inset 0 -3px 4px rgb(0 0 0 / 0.45),
+    0 6px 14px -6px rgb(43 29 20 / 0.6);
+}
+
+.recorte {
+  margin: -7px 10px 0;
+  padding: 7px 0 2rem;
+  overflow: hidden; /* el ticket está "dentro" de la impresora hasta que sale */
+  perspective: 900px;
+}
+
+.ticket {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border-radius: 0 0 var(--radio) var(--radio);
+  background: var(--textura-lino), var(--lino);
+  box-shadow: var(--sombra-lg);
+  text-align: center;
+  transform-origin: top center;
+}
+
+/* Borde troquelado inferior */
+.ticket::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -8px;
+  height: 16px;
+  background: radial-gradient(circle at 8px 0, transparent 7px, var(--lino) 7.5px) -8px 0 / 16px
+    16px repeat-x;
+}
+
+.ticketCabecera {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px dashed var(--borde);
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.espacio {
+  margin: 0.9rem 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-weight: 600;
+}
+
+.cuando {
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+}
+
+.qr {
+  width: 62%;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.codigo {
+  margin: 0.8rem 0 0.2rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
