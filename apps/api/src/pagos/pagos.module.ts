@@ -15,6 +15,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional } from 'class-validator';
 import type { Request, Response } from 'express';
@@ -43,6 +44,8 @@ class IniciarPagoDto {
 export class PagosController {
   constructor(private readonly pagos: PagosService) {}
 
+  // 20 pagos por minuto como mucho.
+  @Throttle({ general: { limit: 20, ttl: 60_000 } })
   @Post()
   @Roles('CLIENTE')
   @ApiBearerAuth()

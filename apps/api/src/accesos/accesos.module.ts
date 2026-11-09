@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, Injectable, Module, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, Matches } from 'class-validator';
@@ -90,6 +91,8 @@ export class AccesosService {
 export class AccesosController {
   constructor(private readonly accesos: AccesosService) {}
 
+  // 60 validaciones por minuto (un mostrador con cola).
+  @Throttle({ general: { limit: 60, ttl: 60_000 } })
   @Post('validar')
   @HttpCode(200)
   @ApiOperation({ summary: 'Valida un código QR y registra la entrada (solo durante su franja)' })

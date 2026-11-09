@@ -100,7 +100,7 @@ export function AvisoLegal() {
       <h2>Responsabilidad</h2>
       <p>
         Al ser una demo, no se garantiza que esté siempre disponible ni libre de errores, y los
-        datos de prueba se borran periódicamente. Las condiciones de uso están en los{' '}
+        datos vuelven cada día a su estado inicial. Las condiciones de uso están en los{' '}
         <Link to="/terminos">términos de uso</Link>.
       </p>
 
@@ -131,8 +131,8 @@ export function Privacidad() {
           </li>
           <li>Los datos están en servidores de la Unión Europea (Fráncfort).</li>
           <li>
-            Se borran solos cada mes, al renovar la base de datos de la demo, y del todo al terminar
-            la demo. Puedes pedir que se borren antes escribiendo a <Correo />.
+            Se borran solos <strong>cada día</strong>: la demo vuelve cada madrugada a su estado
+            inicial. Puedes pedir que se borren antes escribiendo a <Correo />.
           </li>
         </ol>
       </section>
@@ -218,10 +218,11 @@ export function Privacidad() {
 
       <h2>5. Cuánto tiempo se conservan</h2>
       <p>
-        Mientras exista la base de datos de la demo. Como es gratuita, se recrea desde cero
-        aproximadamente cada 30 días y entonces se borran todas las cuentas y reservas creadas por
-        visitantes. Al terminar la demo (como mínimo el {d.sitio.finDemo}) se elimina por completo.
-        Los registros técnicos los conserva el proveedor de alojamiento según su política.
+        Como mucho, hasta el día siguiente: cada madrugada (a partir de las 4:00, hora de Madrid) la
+        demo vuelve a su estado inicial y se borran todas las cuentas, reservas y demás datos
+        creados por visitantes. Al terminar la demo (como mínimo el {d.sitio.finDemo}) se elimina
+        por completo. Los registros técnicos los conserva el proveedor de alojamiento según su
+        política.
       </p>
 
       <h2>6. Tus derechos</h2>
@@ -353,9 +354,12 @@ export function Terminos() {
       <h2>4. Disponibilidad y datos</h2>
       <p>
         La demo funciona en un servidor gratuito que se duerme tras un rato sin visitas (la primera
-        carga puede tardar casi un minuto). Los datos se borran periódicamente al renovar la base de
-        datos, y la demo puede cambiar o retirarse en cualquier momento, como pronto después del{' '}
-        {d.sitio.finDemo}. No se garantiza que esté libre de errores.
+        carga puede tardar casi un minuto). Cada día vuelve a su estado inicial, así que lo que
+        hagas en ella (reservas, cuentas nuevas, cambios) se borra a la mañana siguiente. Para que
+        funcione para todos hay límites de uso: como mucho 10 reservas activas por cuenta, reservas
+        hasta 90 días vista y un número máximo de peticiones por minuto. La demo puede cambiar o
+        retirarse en cualquier momento, como pronto después del {d.sitio.finDemo}. No se garantiza
+        que esté libre de errores.
       </p>
 
       <h2>5. Responsabilidad</h2>

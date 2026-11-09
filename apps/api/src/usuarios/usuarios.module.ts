@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Module, Patch, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Publico, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
 import { AuthService } from './auth.service.js';
@@ -14,6 +15,8 @@ export class AuthController {
     private readonly usuarios: UsuariosService,
   ) {}
 
+  // 30 intentos por minuto y dirección: frena a quien pruebe contraseñas sin bloquear a una clase entera.
+  @Throttle({ general: { limit: 30, ttl: 60_000 } })
   @Post('login')
   @Publico()
   @HttpCode(200)
@@ -22,6 +25,8 @@ export class AuthController {
     return this.auth.login(datos);
   }
 
+  // 20 altas por hora y dirección: frena la creación masiva de cuentas.
+  @Throttle({ general: { limit: 20, ttl: 3_600_000 } })
   @Post('registro')
   @Publico()
   @ApiOperation({ summary: 'Alta de cliente' })

@@ -9,6 +9,7 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { EVENTOS, type EventoReserva } from '../comun/eventos.js';
 import { interpretarFechaHora } from '../comun/fechas.js';
+import { demasiadoLejos, LIMITES } from '../comun/limites.js';
 import type { Espacio } from '../sedes/dominio/espacio.js';
 import { SedesService } from '../sedes/sedes.service.js';
 import { DisponibilidadService } from './disponibilidad.service.js';
@@ -69,6 +70,19 @@ export class ReservasService {
   async crear(clienteId: number, peticion: PeticionReserva) {
     const espacio = await this.sedes.obtenerEspacio(peticion.espacioId);
     const { inicio, fin } = await this.franjaValida(espacio, peticion.inicio, peticion.fin);
+    // Cupos de la demo (ver comun/limites.ts): que nadie pueda acaparar todas las franjas.
+    if (demasiadoLejos(inicio)) {
+      throw new BadRequestException(
+        `Solo se puede reservar con ${LIMITES.diasAntelacionMax} días de antelación como máximo`,
+      );
+    }
+    if (
+      (await this.repo.contarActivas(clienteId, new Date())) >= LIMITES.reservasActivasPorUsuario
+    ) {
+      throw new ConflictException(
+        `Ya tienes ${LIMITES.reservasActivasPorUsuario} reservas activas: cancela alguna o espera a que terminen`,
+      );
+    }
     if (!espacio.estaOperativo()) {
       throw new ConflictException('Ese espacio no está disponible ahora mismo (mantenimiento)');
     }
@@ -190,6 +204,11 @@ export class ReservasService {
     const { inicio, fin } = await this.franjaValida(espacio, peticion.inicio, peticion.fin);
     if (fin.getTime() - inicio.getTime() !== reserva.fin.getTime() - reserva.inicio.getTime()) {
       throw new BadRequestException('La nueva franja tiene que durar lo mismo que la reservada');
+    }
+    if (demasiadoLejos(inicio)) {
+      throw new BadRequestException(
+        `Solo se puede reservar con ${LIMITES.diasAntelacionMax} días de antelación como máximo`,
+      );
     }
     if (!(await this.disponibilidad.estaDisponible(espacio, inicio, fin, reserva.id))) {
       throw await this.conflicto(espacio, inicio, fin);

@@ -41,6 +41,8 @@ export abstract class ReservaRepository {
   abstract vista(id: number): Promise<VistaReserva | null>;
   /** Reserva a partir del código de su QR de acceso. */
   abstract vistaPorCodigo(codigo: string): Promise<VistaReserva | null>;
+  /** Reservas activas (pendientes, confirmadas o en curso) del cliente que aún no han terminado. */
+  abstract contarActivas(clienteId: number, ahora: Date): Promise<number>;
   abstract listarDeCliente(clienteId: number, estados?: NombreEstado[]): Promise<VistaReserva[]>;
   /** Reservas a las que la tarea programada tiene que cambiar de estado. */
   abstract paraActualizar(ahora: Date): Promise<Reserva[]>;
@@ -68,6 +70,16 @@ export class PrismaReservaRepository extends ReservaRepository {
     return this.bd.$transaction((tx) =>
       trabajo(new PrismaReservaRepository(tx as unknown as PrismaService)),
     );
+  }
+
+  contarActivas(clienteId: number, ahora: Date): Promise<number> {
+    return this.bd.reserva.count({
+      where: {
+        clienteId,
+        estado: { in: ['PENDIENTE', 'CONFIRMADA', 'EN_CURSO'] },
+        fin: { gt: ahora },
+      },
+    });
   }
 
   buscarSolapadas(

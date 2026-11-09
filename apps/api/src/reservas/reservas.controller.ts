@@ -10,6 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -29,6 +30,8 @@ import { ReservasService } from './reservas.service.js';
 export class ReservasController {
   constructor(private readonly reservas: ReservasService) {}
 
+  // 20 reservas por minuto como mucho.
+  @Throttle({ general: { limit: 20, ttl: 60_000 } })
   @Post()
   @ApiOperation({
     summary: 'Crea una reserva PENDIENTE (bloquea el espacio 10 min mientras se paga)',

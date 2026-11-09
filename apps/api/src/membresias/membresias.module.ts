@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt } from 'class-validator';
 import { Publico, Roles, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
@@ -31,6 +32,8 @@ export class MembresiasController {
     return this.membresias.mia(u.id);
   }
 
+  // 10 cambios de plan por minuto como mucho.
+  @Throttle({ general: { limit: 10, ttl: 60_000 } })
   @Post('membresias')
   @Roles('CLIENTE')
   @ApiBearerAuth()

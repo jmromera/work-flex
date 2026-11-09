@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -9,9 +10,11 @@ import {
   ParseIntPipe,
   Post,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { interpretarFechaHora } from '../comun/fechas.js';
+import { demasiadoLejos, LIMITES } from '../comun/limites.js';
 import { Roles, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
 import { SedesService } from '../sedes/sedes.service.js';
 import { ReservaRepository } from './reserva.repository.js';
@@ -45,6 +48,8 @@ export class BloqueosController {
     private readonly reservas: ReservaRepository,
   ) {}
 
+  // 10 bloqueos por minuto como mucho.
+  @Throttle({ general: { limit: 10, ttl: 60_000 } })
   @Post('espacios/:id/bloqueos')
   @ApiOperation({ summary: 'Bloquea un espacio por mantenimiento' })
   async crear(
@@ -58,6 +63,23 @@ export class BloqueosController {
     const inicio = interpretarFechaHora(datos.inicio, sede.zonaHoraria);
     const fin = interpretarFechaHora(datos.fin, sede.zonaHoraria);
     if (!(fin > inicio)) throw new ConflictException('El fin tiene que ser posterior al inicio');
+    // Cupos de la demo (ver comun/limites.ts): que nadie deje todos los espacios bloqueados.
+    if (fin.getTime() - inicio.getTime() > LIMITES.horasBloqueoMax * 3_600_000) {
+      throw new BadRequestException(
+        `Un bloqueo puede durar como máximo ${LIMITES.horasBloqueoMax} horas`,
+      );
+    }
+    if (demasiadoLejos(inicio)) {
+      throw new BadRequestException(
+        `Solo se puede bloquear con ${LIMITES.diasAntelacionMax} días de antelación como máximo`,
+      );
+    }
+    const futuros = await this.sedes.bloqueosDesde([id], new Date());
+    if (futuros.length >= LIMITES.bloqueosFuturosPorEspacio) {
+      throw new ConflictException(
+        `Este espacio ya tiene ${LIMITES.bloqueosFuturosPorEspacio} bloqueos pendientes: quita alguno antes`,
+      );
+    }
 
     const afectadas = await this.reservas.buscarSolapadas([id], inicio, fin);
     if (afectadas.length > 0) {

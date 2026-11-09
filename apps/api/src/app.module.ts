@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccesosModule } from './accesos/accesos.module.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { ComunModule } from './comun/comun.module.js';
@@ -53,6 +54,18 @@ function cabecerasCache(res: { setHeader(n: string, v: string): void }, ruta: st
       }),
     }),
     ScheduleModule.forRoot(),
+    // Límite de peticiones por IP (las rutas sensibles tienen el suyo, más estricto, con @Throttle).
+    // En las pruebas se desactiva: lanzan muchas peticiones seguidas desde la misma dirección.
+    ThrottlerModule.forRoot({
+      // Generoso: en una clase, todo el mundo puede compartir la misma IP (la wifi del aula).
+      throttlers: [{ name: 'general', ttl: 60_000, limit: 300 }],
+      errorMessage: 'Demasiadas peticiones seguidas: espera un minuto y vuelve a intentarlo',
+      skipIf: () => process.env.NODE_ENV === 'test',
+      // Detrás de Render y Cloudflare, la IP real del visitante llega en CF-Connecting-IP
+      // (Cloudflare la sobrescribe, así que no se puede falsear); en local, la de la conexión.
+      getTracker: (req: Record<string, any>) =>
+        (req.headers?.['cf-connecting-ip'] as string | undefined) ?? req.ip,
+    }),
     ...(existsSync(webDist)
       ? [
           ServeStaticModule.forRoot({
@@ -74,6 +87,10 @@ function cabecerasCache(res: { setHeader(n: string, v: string): void }, ruta: st
     AuditoriaModule,
   ],
   // Guard global: toda ruta exige sesión salvo las marcadas con @Publico().
-  providers: [{ provide: APP_GUARD, useClass: GuardSeguridad }],
+  // Primero el límite de peticiones (corta antes de hacer trabajo) y después la seguridad.
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: GuardSeguridad },
+  ],
 })
 export class AppModule {}
