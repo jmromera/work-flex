@@ -154,3 +154,14 @@
   font-size: var(--t-xs);
   color: #e3d5c4;
 }
+
+.legal {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.legal a {
+  color: var(--cafe);
+}

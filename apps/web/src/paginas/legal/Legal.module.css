@@ -1,0 +1,153 @@
+.pagina {
+  width: min(100% - 2 * var(--gutter), 46rem);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vw, 4.5rem) 0 4rem;
+  line-height: 1.65;
+}
+
+.pagina > * {
+  min-width: 0;
+}
+
+.cabecera h1 {
+  margin: 0 0 0.5rem;
+  font-size: var(--t-xl);
+}
+
+.entradilla {
+  margin: 0;
+  font-size: var(--t-lg);
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+.fecha {
+  margin: 0.75rem 0 0;
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.demo {
+  margin: 1.75rem 0 0.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--caramelo);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+  font-size: var(--t-sm);
+}
+
+.pagina h2 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: var(--t-lg);
+}
+
+.pagina ul,
+.pagina ol {
+  padding-left: 1.25rem;
+}
+
+.pagina li + li {
+  margin-top: 0.4rem;
+}
+
+.pagina a {
+  color: var(--primario);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.pagina code {
+  font-size: 0.9em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem 1.5rem;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.datos dt {
+  font-weight: 600;
+}
+
+.datos dd {
+  margin: 0 0 0.6rem;
+}
+
+@media (min-width: 640px) {
+  .datos {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .datos dd {
+    margin: 0;
+  }
+}
+
+.resumen {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radio);
+  background: var(--espresso);
+  color: #f1e6d8;
+}
+
+.resumen h2 {
+  margin-top: 0;
+  color: var(--lino);
+}
+
+.resumen a {
+  color: var(--caramelo);
+}
+
+.tabla {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.tabla table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--borde);
+}
+
+.tabla th {
+  background: var(--superficie);
+  font-weight: 600;
+}
+
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+
+.otras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borde);
+  font-size: var(--t-sm);
+}

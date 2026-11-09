@@ -27,8 +27,8 @@
   --ocupado: var(--terracota);
 
   /* Tipografía fluida */
-  --fuente-titulo: 'Fraunces', Georgia, serif;
-  --fuente-texto: 'DM Sans', system-ui, sans-serif;
+  --fuente-titulo: 'Fraunces Variable', Georgia, serif;
+  --fuente-texto: 'DM Sans Variable', system-ui, sans-serif;
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
   --t-md: 1.0625rem;

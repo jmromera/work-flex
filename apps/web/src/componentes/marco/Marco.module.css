@@ -192,3 +192,21 @@
     display: none;
   }
 }
+
+/* Enlaces legales del pie */
+.pie a {
+  color: var(--lino);
+  text-underline-offset: 2px;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .legal {
+    grid-column: 1 / -1;
+  }
+}

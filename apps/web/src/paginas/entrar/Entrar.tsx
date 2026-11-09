@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { ErrorApi } from '../../api/cliente';
 import { useSesion } from '../../api/sesion';
@@ -105,6 +105,14 @@ export default function Entrar() {
           {error && (
             <p className={css.errorGeneral} role="alert">
               {error}
+            </p>
+          )}
+
+          {modo === 'registro' && (
+            <p className={css.legal}>
+              Es una demo académica: usa un nombre y un email inventados. Al crear la cuenta aceptas
+              los <Link to="/terminos">términos de uso</Link> y la{' '}
+              <Link to="/privacidad">política de privacidad</Link>.
             </p>
           )}
 

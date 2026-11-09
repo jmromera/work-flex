@@ -17,6 +17,11 @@ const Validar = lazy(() => import('./paginas/validar/Validar'));
 const Reportes = lazy(() => import('./paginas/reportes/Reportes'));
 const Acceso = lazy(() => import('./paginas/acceso/Acceso'));
 const Proximamente = lazy(() => import('./paginas/proximamente/Proximamente'));
+const legal = () => import('./paginas/legal/Legal');
+const AvisoLegal = lazy(() => legal().then((m) => ({ default: m.AvisoLegal })));
+const Privacidad = lazy(() => legal().then((m) => ({ default: m.Privacidad })));
+const Cookies = lazy(() => legal().then((m) => ({ default: m.Cookies })));
+const Terminos = lazy(() => legal().then((m) => ({ default: m.Terminos })));
 
 export function App() {
   return (
@@ -34,6 +39,10 @@ export function App() {
         <Route path="panel/validar" element={<Validar />} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="acceso/:codigo" element={<Acceso />} />
+        <Route path="aviso-legal" element={<AvisoLegal />} />
+        <Route path="privacidad" element={<Privacidad />} />
+        <Route path="cookies" element={<Cookies />} />
+        <Route path="terminos" element={<Terminos />} />
         <Route path="*" element={<Proximamente />} />
       </Route>
       {/* La pasarela simula una web externa: sin la cabecera ni el pie de WorkFlex. */}
