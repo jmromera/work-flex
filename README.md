@@ -12,7 +12,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-31%20unitarias%20%2B%208%20e2e-2a9d4b)
+![Pruebas](https://img.shields.io/badge/pruebas-34%20unitarias%20%2B%208%20e2e-2a9d4b)
 ![Estado](https://img.shields.io/badge/estado-publicada-B8702F)
 
 <img src="docs/capturas/01-portada.jpg" alt="Portada de WorkFlex: «Tu espacio. Tu hora.» con el buscador de reservas sobre una foto de la sala" width="860">
@@ -285,6 +285,7 @@ Los gráficos siguen una guía de visualización: **una serie por gráfico**, un
 - **16 tablas**: empresa, usuario, plan_membresia, membresia, sede, espacio, equipamiento, espacio_equipamiento, bloqueo, reserva, registro_acceso, pago, factura, linea_factura, notificacion y auditoria. Siguen el [modelo ER del trabajo](docs/diseno/modelo-er.png).
 - **IDs numéricos** y nombres de dominio en español (Reserva, Espacio, Sede…), como en el diseño.
 - **Datos de demo automáticos**: al arrancar con la base vacía, la API carga 3 sedes, unos 8 espacios por sede, 3 planes, una empresa, los usuarios de prueba y **30 días de historial** con reservas y entradas. Las fechas son relativas a hoy, así que la demo nunca se queda «en el pasado».
+- **La demo se restaura sola cada día** (`DEMO_RESTAURAR_CADA_DIA=true` en Render): a partir de las 4:00 (hora de Madrid) se vacían todas las tablas y se vuelve a sembrar con fechas relativas a ese día. Como el servidor gratuito se duerme, no depende de una tarea nocturna: se comprueba al despertar y cada media hora, y la tabla `estado_demo` guarda cuándo fue la última. Tarda menos de un segundo. Así, la demo la abra quien la abra y el día que sea, tiene reservas recientes y próximas, y nada de lo que haya hecho otra persona se queda.
 - **Tareas programadas**: cada minuto se caducan las reservas pendientes sin pagar y se pasan a EN_CURSO o COMPLETADA las que empiezan o terminan.
 - **Nada en disco**: los PDF y los QR se generan al vuelo, porque el disco del servidor gratuito se pierde al reiniciar.
 
@@ -346,11 +347,11 @@ Los errores siguen un formato único (`{ "error": "…", "detalle": … }`) grac
 ## ✅ Calidad: pruebas y accesibilidad
 
 ```
-Pruebas unitarias      5 archivos · 31 pruebas  (Vitest)
+Pruebas unitarias      6 archivos · 34 pruebas  (Vitest)
 Pruebas de integración 1 archivo  ·  8 pruebas  (Vitest + Testcontainers, PostgreSQL real)
 ```
 
-- **Unitarias**: cálculo de precios y descuentos encadenados, transiciones de estado de la reserva, membresías y horas incluidas, fechas en la zona de la sede y la regla de acceso con QR.
+- **Unitarias**: cálculo de precios y descuentos encadenados, transiciones de estado de la reserva, membresías y horas incluidas, fechas en la zona de la sede, la regla de acceso con QR y cuándo toca restaurar la demo.
 - **Integración** contra un PostgreSQL 16 de verdad: no solapamiento, **peticiones simultáneas a la misma franja** (solo una gana), flujo 5b con horas del plan y descuento.
 - **oxlint** en las dos apps (en la API, con reglas que usan los tipos), **Prettier** y TypeScript en modo `strict`.
 - **Accesibilidad**: HTML semántico, foco visible, etiquetas en todos los controles, textos alternativos, `prefers-reduced-motion` respetado, iconos siempre acompañados de texto y tablas de datos en los gráficos.
@@ -364,6 +365,12 @@ Pruebas de integración 1 archivo  ·  8 pruebas  (Vitest + Testcontainers, Post
 - **Guard global**: toda ruta exige sesión salvo las marcadas como públicas, y cada rol solo ve lo suyo (un gestor no puede tocar otra sede).
 - **Webhook firmado con HMAC-SHA256** sobre el cuerpo exacto recibido (`rawBody`); una firma incorrecta se rechaza.
 - **Validación** de todas las entradas con `class-validator` (`whitelist`: los campos de más se descartan).
+- **La demo no se puede romper desde fuera**. Las cuentas de prueba son públicas, así que:
+  - no hay ninguna ruta para borrar usuarios, sedes, espacios ni planes, y el perfil no permite cambiar el email ni la contraseña;
+  - **límite de peticiones por IP** con `@nestjs/throttler`: 300 por minuto en general (una clase entera puede compartir IP) y más estricto en las rutas sensibles (login 30/min, registro 20/hora, reservas y pagos 20/min); el exceso recibe un 429;
+  - **cupos** en [`limites.ts`](apps/api/src/comun/limites.ts): 10 reservas activas por usuario, reservas y bloqueos hasta 90 días vista, bloqueos de 72 h como máximo y 3 pendientes por espacio;
+  - y, pase lo que pase, **la restauración diaria** deja todo como nuevo al día siguiente.
+- **Cabeceras de seguridad** con `helmet`: política de contenido que solo permite recursos del propio dominio, sin poder incrustar la web en otra (`frame-ancestors 'none'`), HSTS y `nosniff`.
 - **Ningún secreto en el repositorio**: todo por variables de entorno (`JWT_SECRET` y `WEBHOOK_SECRET` los genera Render).
 - **Privacidad**: sin cookies, sin analítica y **sin ningún servicio de terceros en el navegador** (ni siquiera Google Fonts). Solo se guarda la sesión en `localStorage`, que es estrictamente necesaria, así que no hace falta banner de consentimiento.
 - **Páginas legales** ([aviso legal](https://work-flex.es/aviso-legal), [privacidad](https://work-flex.es/privacidad), [cookies](https://work-flex.es/cookies), [términos](https://work-flex.es/terminos)) adaptadas a una demo académica sin actividad comercial. Se generan desde un único archivo de datos del titular, [`datos-legales.json`](apps/web/src/paginas/legal/datos-legales.json).

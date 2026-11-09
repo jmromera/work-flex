@@ -331,3 +331,12 @@ model Auditoria {
   @@index([entidad, entidadId])
   @@map("auditoria")
 }
+
+/// Estado de la demo pública: cuándo se restauraron por última vez los datos de prueba
+/// (una sola fila). Permite restaurar una vez al día aunque el servidor gratuito duerma.
+model EstadoDemo {
+  id            Int      @id @default(1)
+  restauradaEn  DateTime @map("restaurada_en") @db.Timestamptz
+
+  @@map("estado_demo")
+}

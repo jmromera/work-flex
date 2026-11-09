@@ -39,3 +39,6 @@ services:
         value: https://work-flex.es
       - key: NODE_ENV
         value: production
+      # La demo vuelve cada día a su estado inicial (datos de prueba con fechas de hoy).
+      - key: DEMO_RESTAURAR_CADA_DIA
+        value: 'true'
