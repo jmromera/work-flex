@@ -295,13 +295,22 @@ export function Cookies() {
               <td>Mostrar tu nombre y tus menús sin volver a pedirlos</td>
               <td>Hasta que sales</td>
             </tr>
+            <tr>
+              <td>
+                <code>workflex.acceso</code>
+              </td>
+              <td>Un «1» si has entrado con un enlace de acceso anticipado</td>
+              <td>Enseñarte la demo mientras la web está en «Próximamente»</td>
+              <td>Hasta que borres los datos del sitio</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p>
-        Son estrictamente necesarios para el servicio que pides (entrar en tu cuenta), así que están
-        exentos de consentimiento según el artículo 22.2 de la LSSI-CE. Se borran al pulsar «Salir».
-        También puedes borrarlos desde los ajustes de tu navegador (datos de sitios).
+        Son estrictamente necesarios para el servicio que pides (entrar en tu cuenta o ver la demo
+        con tu enlace de acceso), así que están exentos de consentimiento según el artículo 22.2 de
+        la LSSI-CE. Los de la sesión se borran al pulsar «Salir». Todos se pueden borrar desde los
+        ajustes de tu navegador (datos de sitios).
       </p>
 
       <h2>Si esto cambia</h2>

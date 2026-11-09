@@ -21,6 +21,8 @@
 
 **[🧭 Plan y decisiones](PLAN.md)** · **[📐 Diseño del trabajo](docs/diseno/)** · **[🔌 La API en detalle](#-la-api)**
 
+<sub>Ahora mismo work-flex.es muestra «Próximamente»: la demo completa se abre con el <a href="#próximamente-y-acceso-anticipado">enlace de acceso anticipado</a>. La documentación de la API es pública.</sub>
+
 </div>
 
 ---
@@ -388,6 +390,19 @@ Todo está en [`render.yaml`](render.yaml) (Blueprint): un servicio web Node y u
 - **Cada `git push` a `main` vuelve a desplegar.**
 
 Para montarlo desde cero: en Render, **New → Blueprint**, elegir este repositorio y aceptar. Los secretos se generan solos.
+
+### Próximamente y acceso anticipado
+
+Mientras la variable **`VITE_PROXIMAMENTE`** valga `'true'` (en [`render.yaml`](render.yaml)), la web enseña solo una portada de lanzamiento («Tu espacio. Tu hora. Muy pronto.») y las páginas legales. La demo completa sigue ahí para quien tenga el **enlace privado**:
+
+```
+https://work-flex.es/?acceso=<clave>
+```
+
+- La clave es **`CLAVE_ACCESO_DEMO`**, que genera Render: en el panel, **work-flex → Environment**. Nunca está en el repositorio.
+- La comprueba la API (`POST /api/v1/demo/acceso`, con un límite de 10 intentos por minuto). Si es buena, ese navegador ve la demo desde entonces y la clave desaparece de la barra de direcciones.
+- **Para abrir la web al público**: en [`render.yaml`](render.yaml) cambia `VITE_PROXIMAMENTE` a `'false'` y haz push; Render sincroniza el Blueprint y recompila en un par de minutos. (Cambiarlo solo en el panel no basta: la siguiente sincronización del Blueprint lo devolvería al valor de `render.yaml`.)
+- Es una cortina para no enseñar la demo antes de tiempo, no un control de seguridad: la API está protegida por su cuenta.
 
 ### Renovar la base de datos gratuita
 

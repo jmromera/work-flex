@@ -1,0 +1,133 @@
+.lanzamiento {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  color: var(--lino);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--espresso) url('/media/portada/hora-08-movil.webp') center / cover;
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* Oscurece abajo a la izquierda, donde va el texto, sin apagar la luz de la ventana. */
+.lanzamiento::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to top,
+      rgb(30 21 16 / 0.9) 0%,
+      rgb(30 21 16 / 0.4) 50%,
+      rgb(30 21 16 / 0.15) 100%
+    ),
+    linear-gradient(to right, rgb(30 21 16 / 0.5), transparent 65%);
+}
+
+.cabecera,
+.contenido,
+.pie {
+  width: min(100% - 2 * var(--gutter), var(--ancho-max));
+  margin: 0 auto;
+}
+
+.cabecera {
+  padding-top: 1.5rem;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.contenido {
+  align-self: end;
+  padding: 3rem 0 2.5rem;
+}
+
+.etiqueta {
+  display: inline-block;
+  margin: 0 0 1.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(234 220 203 / 0.55);
+  border-radius: 999px;
+  font-size: var(--t-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0 0 1.25rem;
+  font-size: clamp(3.2rem, 1.8rem + 7vw, 8rem);
+  font-weight: 500;
+  font-variation-settings: 'opsz' 144;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.titulo span {
+  color: var(--caramelo);
+}
+
+.lema {
+  max-width: 34rem;
+  margin: 0;
+  font-size: var(--t-lg);
+  line-height: 1.5;
+  color: #f1e6d8;
+}
+
+.aviso {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radio-sm);
+  background: rgb(30 21 16 / 0.7);
+  font-size: var(--t-sm);
+}
+
+.pie {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem 0 1.75rem;
+  border-top: 1px solid rgb(234 220 203 / 0.25);
+  font-size: var(--t-xs);
+  color: #e8dccd;
+}
+
+.pie p {
+  margin: 0;
+}
+
+.pie nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.pie a {
+  color: var(--lino);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .pie {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
