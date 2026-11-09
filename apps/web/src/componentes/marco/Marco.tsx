@@ -12,6 +12,7 @@ import {
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSesion } from '../../api/sesion';
+import { EMAIL_CONTACTO, RUTAS_LEGALES } from '../../paginas/legal/enlaces';
 import css from './Marco.module.css';
 
 /**
@@ -145,12 +146,20 @@ export function Pie() {
         <p>Espacios de trabajo por horas en Madrid, Barcelona y Valencia.</p>
       </div>
       <div>
-        <p>hola@work-flex.es</p>
-        <p>+34 910 000 000</p>
+        <p>
+          Contacto: <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a>
+        </p>
       </div>
+      <nav className={css.legal} aria-label="Información legal">
+        {RUTAS_LEGALES.map((r) => (
+          <Link key={r.a} to={r.a}>
+            {r.texto}
+          </Link>
+        ))}
+      </nav>
       <p className={css.creditos}>
-        Demo académica de Programación II e Ingeniería del Software. Imágenes generadas con IA para
-        esta demo.
+        Demo académica de Programación II e Ingeniería del Software: WorkFlex no es una empresa real
+        y no se cobra nada. Imágenes generadas con IA para esta demo.
       </p>
     </footer>
   );

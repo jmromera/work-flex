@@ -7,6 +7,9 @@ import { App } from './App';
 import { ErrorApi } from './api/cliente';
 import { ProveedorSesion } from './api/sesion';
 import { ProveedorAvisos } from './componentes/avisos/Avisos';
+// Fuentes servidas desde nuestro propio dominio (sin Google Fonts: no se envía la IP del visitante a terceros).
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/dm-sans/opsz.css';
 import './estilos/base.css';
 
 const queryClient = new QueryClient({

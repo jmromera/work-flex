@@ -1,0 +1,32 @@
+{
+  "_nota": "Todos los datos que usan las páginas legales y el pie. Si cambia algo (email, fechas, proveedores), se edita solo aquí.",
+  "fechaActualizacion": "9 de noviembre de 2026",
+  "version": "2026-11-09",
+  "sitio": {
+    "nombre": "WorkFlex",
+    "dominio": "work-flex.es",
+    "url": "https://work-flex.es",
+    "finDemo": "30 de enero de 2027"
+  },
+  "titular": {
+    "nombre": "José Miguel Romera Rodríguez",
+    "condicion": "Persona física, estudiante",
+    "proyecto": "Demo del trabajo académico «Diseño de un Sistema de Gestión de Reservas para Espacios de Coworking» (Programación II e Ingeniería del Software, curso 2026-2027). Sin actividad comercial: no vende nada, no cobra, no tiene publicidad ni ingresos.",
+    "email": "jmromera@hotmail.com"
+  },
+  "plazoRespuesta": "un mes",
+  "proveedores": [
+    {
+      "nombre": "Render Services, Inc.",
+      "finalidad": "Alojamiento de la web y de la base de datos",
+      "datos": "Todos los de la cuenta y las reservas; dirección IP y página solicitada en los registros técnicos del servidor",
+      "region": "Fráncfort (Alemania), Unión Europea",
+      "garantia": "Los servidores están en la UE. Render es una empresa de EE. UU.; su acuerdo de tratamiento de datos (DPA) incluye las cláusulas contractuales tipo de la Comisión Europea para cualquier acceso desde fuera de la UE.",
+      "dpa": "https://render.com/dpa"
+    }
+  ],
+  "autoridadControl": {
+    "nombre": "Agencia Española de Protección de Datos (AEPD)",
+    "url": "https://www.aepd.es"
+  }
+}
