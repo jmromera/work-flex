@@ -1,61 +1,375 @@
-# WorkFlex
+<div align="center">
 
-Demo de **WorkFlex**, la plataforma de reservas de espacios para una red de coworkings diseñada en el trabajo académico de Programación II e Ingeniería del Software.
+# ☕ WorkFlex
 
-**Dirección: https://work-flex.es** (desplegada en Render con [`render.yaml`](render.yaml); ver [Despliegue en Render](#despliegue-en-render)).
+**Reserva un puesto, una sala o un despacho por horas. Solo el rato que lo necesitas.**
 
-![Portada de WorkFlex](docs/captura-portada.jpg)
+*Demo funcional del trabajo académico «Diseño de un Sistema de Gestión de Reservas para Espacios de Coworking» (Programación II e Ingeniería del Software, curso 2026-2027).*
 
-Se reserva un puesto, una sala o un despacho en Madrid, Barcelona o Valencia por franjas desde media hora, con pago simulado, ticket con QR, planes de membresía, panel para el gestor de cada sede y reportes para la administración. La regla que nunca se rompe: **no puede haber dos reservas activas solapadas sobre el mismo espacio**, comprobado en el servicio y garantizado por una restricción de exclusión en PostgreSQL.
+![Node 24](https://img.shields.io/badge/Node-24-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![Pruebas](https://img.shields.io/badge/pruebas-31%20unitarias%20%2B%208%20e2e-2a9d4b)
+![Estado](https://img.shields.io/badge/estado-publicada-B8702F)
 
-> El servidor gratuito se duerme tras 15 minutos sin visitas: la primera carga puede tardar unos 30–50 segundos. La web muestra el estado de carga y reintenta sola.
+<img src="docs/capturas/01-portada.jpg" alt="Portada de WorkFlex: «Tu espacio. Tu hora.» con el buscador de reservas sobre una foto de la sala" width="860">
 
-## Usuarios de prueba
+**[🌐 Abrir la demo: work-flex.es](https://work-flex.es)** · **[🧭 Plan y decisiones](PLAN.md)** · **[📐 Diseño del trabajo](docs/diseno/)**
 
-Todos con la contraseña `Demo1234!` (es una demo). En la pantalla de entrar hay botones para rellenarlos.
+</div>
+
+---
+
+## Qué es
+
+WorkFlex es la plataforma de reservas de una red ficticia de coworkings en **Madrid, Barcelona y Valencia**. El trabajo académico la diseña sobre el papel (requisitos, casos de uso, diagrama de clases, secuencias, modelo entidad-relación y arquitectura); esta web es la **demo que lo hace funcionar de verdad**, para enseñarlo en la presentación.
+
+Tiene tres tipos de usuario, cada uno con su pantalla:
+
+- **Cliente**: busca un espacio, elige una franja, paga en una pasarela simulada y recibe un ticket con código QR. Puede tener un plan de membresía con horas incluidas y descuento.
+- **Gestor de sede**: ve la ocupación del día, registra entradas validando el QR y bloquea espacios por mantenimiento.
+- **Administración**: consulta la ocupación y los ingresos de toda la red, con gráficos y exportación a CSV.
+
+> **La regla que nunca se rompe:** no puede haber dos reservas activas solapadas sobre el mismo espacio. La comprueba el servicio **y** la garantiza PostgreSQL con una restricción de exclusión, así que ni dos peticiones simultáneas pueden saltársela.
+
+## Lo más interesante, en 30 segundos
+
+| | |
+|---|---|
+| 🔒 **Sin solapes, garantizado por la base de datos** | Restricción `EXCLUDE USING gist` sobre `tstzrange(inicio, fin)`. Una prueba lanza reservas simultáneas contra un PostgreSQL real: solo una gana y las demás reciben un 409 con espacios alternativos. |
+| 🧩 **El diseño del trabajo se ve en el código** | Clases abstractas y herencia del diagrama de clases (`Usuario`, `Espacio`), y siete patrones (Repository, Factory Method, Strategy, State, Observer, Adapter y Singleton) en archivos que se pueden señalar en la presentación. |
+| 💳 **Pago como en la vida real, sin cobrar nada** | La reserva queda pendiente, la pasarela (simulada) avisa por **webhook firmado con HMAC** y solo entonces se confirma. Si no se paga en 10 minutos, caduca y libera el espacio. |
+| 🎟️ **Del QR a la puerta** | El ticket lleva un QR que el gestor escanea con la cámara del móvil: la API comprueba sede, estado, pago y horario, y registra la entrada una sola vez. |
+| 📊 **Paneles con datos de verdad** | Los datos de demo incluyen 30 días de historial (~1 200 reservas y ~800 entradas), así que los indicadores y gráficos nunca salen vacíos. |
+| 🎨 **Portada cuidada** | Fotografía generada con IA siguiendo una ficha de dirección de arte (madera, café y latón) y una escena interactiva que muestra la ocupación real de una sede a cada hora del día. |
+
+---
+
+## Índice
+
+1. [Recorrido por la demo](#-recorrido-por-la-demo)
+2. [Usuarios de prueba](#-usuarios-de-prueba)
+3. [Arquitectura](#️-arquitectura)
+4. [Qué pasa cuando reservas](#-qué-pasa-cuando-reservas)
+5. [Del trabajo al código](#-del-trabajo-al-código)
+6. [La regla de no solapamiento](#-la-regla-de-no-solapamiento)
+7. [Precios, planes y cancelaciones](#-precios-planes-y-cancelaciones)
+8. [Acceso con QR, paneles y reportes](#-acceso-con-qr-paneles-y-reportes)
+9. [Datos y persistencia](#-datos-y-persistencia)
+10. [La API](#-la-api)
+11. [Diseño de la interfaz](#-diseño-de-la-interfaz)
+12. [Calidad: pruebas y accesibilidad](#-calidad-pruebas-y-accesibilidad)
+13. [Seguridad y privacidad](#-seguridad-y-privacidad)
+14. [Despliegue en Render](#-despliegue-en-render)
+15. [Arrancarlo en local](#️-arrancarlo-en-local)
+16. [Estructura del repositorio](#️-estructura-del-repositorio)
+17. [Estado y fuera de alcance](#-estado-y-fuera-de-alcance)
+
+---
+
+## 🧭 Recorrido por la demo
+
+| | |
+|---|---|
+| <img src="docs/capturas/02-franja-horaria.jpg" alt="Escena de la franja horaria con el reloj y el plano de la sede" width="420"> | **1. Portada.** La escena «Reservas la hora, no el día» muestra la sede de Madrid a cada hora: un deslizador (o el botón «Ver el día») mueve el reloj, cambia la luz de la sala y el plano dice qué espacios están libres u ocupados **con las reservas reales de hoy**. |
+| <img src="docs/capturas/04-resultados.jpg" alt="Resultados de la búsqueda con tarjetas de espacios y precio" width="420"> | **2. Buscar.** Sede, día, franja, tipo de espacio y personas. Solo salen los espacios **libres en toda la franja**, con el precio ya calculado (IVA incluido y descuento del plan si hay sesión). |
+| <img src="docs/capturas/05-detalle-franjas.jpg" alt="Detalle de un espacio con la rejilla de franjas y el resumen del precio" width="420"> | **3. Elegir la hora.** Rejilla de franjas de media hora (verde libre, rayado ocupado) y desglose del precio en vivo. Reservar son **3 pasos desde la portada** (RNF-08). |
+| <img src="docs/capturas/06-mis-reservas.jpg" alt="Mis reservas con estados, QR y botones de cambiar y cancelar" width="420"> | **4. Pagar y mis reservas.** La pasarela simulada confirma (o rechaza) el pago y aparece el ticket con el QR. En «Mis reservas» se ve el QR, se cambia la hora o se cancela con la política de reembolso. |
+| <img src="docs/capturas/07-plan.jpg" alt="Pantalla del plan con horas incluidas, cambio de plan y facturas" width="420"> | **5. Plan de membresía.** Horas incluidas del mes, cambio de plan (pasando por la pasarela) y facturas en PDF generadas al momento. |
+| <img src="docs/capturas/08-panel-gestor.jpg" alt="Panel del gestor con indicadores, ocupación por hora y agenda" width="420"> | **6. Gestor.** Indicadores del día con contadores animados, ocupación por hora, agenda con «Registrar entrada», estado de cada espacio y bloqueos por mantenimiento. |
+| <img src="docs/capturas/09-validar.jpg" alt="Pantalla de validar acceso con el campo del código" width="420"> | **7. Validar el QR.** Con la cámara del móvil (`BarcodeDetector`) o escribiendo el código. Responde «Puede pasar», «Ya había entrado» o «No puede pasar» con el motivo. |
+| <img src="docs/capturas/10-reportes.jpg" alt="Reportes con indicadores y gráfico de ingresos por día" width="420"> | **8. Administración.** Ocupación e ingresos por día, sede, tipo de espacio y franja horaria, con filtros y exportación a CSV que Excel abre bien. |
+
+Para ver el **409 con alternativas**: deja una franja elegida, resérvala desde otra cuenta (u otra pestaña) y pulsa «Reservar» en la primera.
+
+---
+
+## 👥 Usuarios de prueba
+
+Todos con la contraseña `Demo1234!` (es una demo). En la pantalla de entrar hay un botón para cada uno.
 
 | Usuario | Rol | Qué enseñar |
 |---|---|---|
-| `cliente@workflex.demo` | Cliente con plan Flex | Reservar con horas del plan o con un 15 % de descuento, "Mis reservas", facturas |
-| `empleado@empresa.demo` | Cliente de empresa (plan Corporativo) | Tarifa corporativa encadenada al descuento del plan |
-| `gestor.madrid@workflex.demo` | Gestor de la sede de Madrid | Panel de sede, validar QR, bloqueos por mantenimiento |
-| `admin@workflex.demo` | Administrador | Reportes con gráficos y exportación CSV |
+| `cliente@workflex.demo` (Lucía) | Cliente con plan **Flex** | Reservar usando las horas del plan (sin pasarela) o pagando con un 15 % de descuento; «Mis reservas»; facturas |
+| `empleado@empresa.demo` (Javier) | Cliente de empresa, plan **Corporativo** | La tarifa corporativa encadenada al descuento del plan |
+| `gestor.madrid@workflex.demo` | Gestor de la sede de Madrid | Panel de sede, validar QR, bloqueos (solo de su sede) |
+| `admin@workflex.demo` | Administración | Reportes de toda la red y exportación CSV; también puede ver el panel de cualquier sede |
 
-## Recorrido de la demo
+---
 
-1. **Portada**: un anuncio que se recorre con el scroll. Primero un paseo de cámara por el coworking; después la escena "la franja horaria", con la ocupación real de la sede de Madrid según avanza el reloj, y los tres tipos de espacio, las sedes y los planes.
-2. **Buscar y reservar** (3 pasos): elegir sede y franja en la portada, elegir espacio y elegir hora en la rejilla (verde: libre; rayado: ocupado). El precio se recalcula al momento.
-3. **Pagar** en la pasarela simulada: "Pagar" confirma la reserva (por webhook firmado con HMAC) y muestra el ticket con el QR; "Simular rechazo" la cancela y libera el espacio.
-4. **Mis reservas**: ver el QR, cambiar la hora o cancelar (reembolso completo con más de 24 h de antelación).
-5. **Conflicto**: si otra persona reserva la misma franja antes, la API responde 409 y la web propone espacios alternativos libres.
-6. **Gestor**: panel del día (ocupación, agenda, estado de los espacios), registrar entradas y validar el QR con la cámara o escribiendo el código.
-7. **Administrador**: ocupación e ingresos por día, sede, tipo de espacio y franja horaria, con exportación CSV.
+## 🏗️ Arquitectura
 
-## Del trabajo al código
+Un **monolito modular**: un único servicio Node (NestJS) sirve la API en `/api/v1` y la web compilada de React, para que quepa en un solo servicio gratuito de Render. Es la arquitectura por capas del trabajo, sin la caché Redis ni la cola de mensajes, que aquí se sustituyen por consultas directas y eventos en memoria.
+
+```mermaid
+flowchart LR
+    subgraph Navegador["🌐 Navegador"]
+        WEB["React 19 + Vite<br/>TanStack Query · Framer Motion<br/>GSAP + Lenis en la portada"]
+    end
+
+    subgraph Render["☁️ Render · Frankfurt · un solo servicio Node"]
+        direction TB
+        CTRL["Controladores REST<br/>/api/v1 · Swagger en /api/docs"]
+        SEG["Guard global<br/>JWT + roles"]
+        SRV["Servicios de dominio<br/>reservas · pagos · membresías<br/>accesos · reportes"]
+        DOM["Dominio<br/>clases, estados, estrategias"]
+        REPO["Repositorios<br/>(Prisma 7)"]
+        EV(("Eventos<br/>en memoria"))
+        OBS["Observadores<br/>notificaciones · auditoría"]
+        PAS["PasarelaSimuladaAdapter"]
+        STATIC["Web estática<br/>(build de Vite)"]
+    end
+
+    DB[("PostgreSQL 16<br/>restricción de exclusión")]
+
+    WEB -- "HTTPS + JSON" --> CTRL
+    WEB -- "HTML, JS, imágenes" --> STATIC
+    CTRL --> SEG --> SRV
+    SRV --> DOM
+    SRV --> REPO --> DB
+    SRV -- "emite" --> EV --> OBS
+    SRV --> PAS
+    PAS -- "webhook firmado (HMAC)" --> CTRL
+```
+
+**Decisiones que se notan:**
+
+- **Monorepo con npm workspaces**: `apps/api` (NestJS 12, solo ESM) y `apps/web` (React + Vite). En producción la API sirve el build de la web, con caché larga para los archivos con hash.
+- **Regla de módulos**: un módulo solo usa los **servicios exportados** de otro o escucha sus **eventos**; nunca toca el repositorio de otro módulo.
+- **Las entidades son clases propias**, no los tipos que genera Prisma: los repositorios traducen entre la base de datos y el dominio, para que la herencia y el polimorfismo del diagrama de clases existan en el código.
+- **Los eventos se emiten después de confirmar la transacción**: si la reserva falla, nadie recibe un aviso de algo que no ocurrió.
+- **Zona horaria explícita**: las sedes abren de 08:00 a 20:00 en `Europe/Madrid` y las horas sin zona se interpretan en la de la sede, para no depender de la zona del servidor.
+
+---
+
+## 🎫 Qué pasa cuando reservas
+
+Es la secuencia «Reservar espacio» del trabajo, con el pago por webhook del flujo principal:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as 👤 Cliente (web)
+    participant API as 🖥️ API
+    participant DB as 🐘 PostgreSQL
+    participant P as 💳 Pasarela simulada
+
+    C->>API: POST /reservas (espacio, inicio, fin)
+    API->>API: Calcula el precio (Strategy) y comprueba horario y bloqueos
+    API->>DB: Transacción: ¿solapa con otra activa?
+    alt Franja libre
+        DB-->>API: INSERT reserva PENDIENTE (la restricción lo garantiza)
+        API-->>C: 201 · reserva pendiente, caduca en 10 min
+        C->>API: POST /pagos (reservaId)
+        API->>P: crea la intención de pago
+        P-->>C: página de la pasarela
+        C->>P: «Pagar»
+        P->>API: POST /pagos/webhook (firma HMAC del cuerpo)
+        API->>DB: Pago COMPLETADO · reserva CONFIRMADA · factura
+        API-->>API: emite reserva.confirmada → notificación + auditoría
+        C->>API: GET /reservas/:id/qr
+        API-->>C: ticket con código WF-XXXXXXXX y QR
+    else Franja ocupada (o carrera perdida)
+        DB-->>API: violación de exclusión (23P01)
+        API-->>C: 409 «Franja ocupada» + espacios alternativos libres
+    end
+```
+
+Con un plan que tiene **horas incluidas** (flujo 5b del trabajo), la reserva se confirma sin pasar por la pasarela: las horas se descuentan con una actualización atómica (`horas_consumidas + h <= horas_incluidas`), para que dos reservas simultáneas no gasten las mismas horas.
+
+---
+
+## 🧩 Del trabajo al código
 
 | Requisito o patrón del trabajo | Dónde está |
 |---|---|
-| RNF-02: sin reservas solapadas | Restricción `reserva_sin_solape` (btree_gist) en [la migración inicial](apps/api/prisma/migrations/20261108160741_inicial/migration.sql) + comprobación en [`reservas.service.ts`](apps/api/src/reservas/reservas.service.ts); prueba de concurrencia en [`reservas.e2e-spec.ts`](apps/api/test/reservas.e2e-spec.ts) |
-| Diagrama de clases: herencia y polimorfismo | [`Usuario`](apps/api/src/usuarios/dominio/usuario.ts) → Cliente, GestorSede, Administrador; [`Espacio`](apps/api/src/sedes/dominio/espacio.ts) → PuestoFlexible, SalaReuniones, DespachoPrivado (`calcularPrecio`) |
-| Secuencia "reservar espacio" | [`reservas.service.ts`](apps/api/src/reservas/reservas.service.ts) → [`pagos.service.ts`](apps/api/src/pagos/pagos.service.ts) → webhook → confirmación y QR |
-| Repository | Clases abstractas como token de inyección + implementación con Prisma (p. ej. [`reserva.repository.ts`](apps/api/src/reservas/reserva.repository.ts)) |
-| Factory Method | [`espacio.factory.ts`](apps/api/src/sedes/dominio/espacio.factory.ts), `Usuario.desdeFila`, `NotificacionFactory` en [`notificaciones.module.ts`](apps/api/src/notificaciones/notificaciones.module.ts) |
-| Strategy | [`estrategia-precio.ts`](apps/api/src/reservas/precios/estrategia-precio.ts) (tarifa base, descuento del plan, tarifa corporativa) y [`politica-cancelacion.ts`](apps/api/src/reservas/dominio/politica-cancelacion.ts) |
-| State | [`estado-reserva.ts`](apps/api/src/reservas/estados/estado-reserva.ts): PENDIENTE → CONFIRMADA → EN_CURSO → COMPLETADA, o CANCELADA |
-| Observer | Eventos de dominio ([`eventos.ts`](apps/api/src/comun/eventos.ts)) escuchados por notificaciones y [auditoría](apps/api/src/auditoria/auditoria.module.ts) |
-| Adapter | [`pasarela-pago.ts`](apps/api/src/pagos/pasarela/pasarela-pago.ts) + [`pasarela-simulada.adapter.ts`](apps/api/src/pagos/pasarela/pasarela-simulada.adapter.ts) |
-| Singleton | [`prisma.service.ts`](apps/api/src/comun/prisma/prisma.service.ts): un solo cliente y un solo pool de conexiones |
-| Control de acceso por QR | [`regla-acceso.ts`](apps/api/src/accesos/regla-acceso.ts) y [`accesos.module.ts`](apps/api/src/accesos/accesos.module.ts) |
-| Membresías (flujo 5b, horas incluidas) | [`membresias.service.ts`](apps/api/src/membresias/membresias.service.ts) |
-| Reportes | [`reportes.service.ts`](apps/api/src/reportes/reportes.service.ts) |
-| RNF-05: seguridad | JWT + bcrypt + roles en [`seguridad.ts`](apps/api/src/comun/seguridad/seguridad.ts) |
-| RNF-10: API documentada | Swagger en `/api/docs` |
+| **RNF-02**: sin reservas solapadas | Restricción `reserva_sin_solape` en [la migración inicial](apps/api/prisma/migrations/20261108160741_inicial/migration.sql) + comprobación en [`reservas.service.ts`](apps/api/src/reservas/reservas.service.ts); prueba de concurrencia en [`reservas.e2e-spec.ts`](apps/api/test/reservas.e2e-spec.ts) |
+| **Diagrama de clases**: herencia y polimorfismo | [`Usuario`](apps/api/src/usuarios/dominio/usuario.ts) (abstracta) → Cliente, GestorSede, Administrador · [`Espacio`](apps/api/src/sedes/dominio/espacio.ts) (abstracta) → PuestoFlexible, SalaReuniones, DespachoPrivado, cada uno con su `calcularPrecio` |
+| **Secuencia «Reservar espacio»** | [`reservas.service.ts`](apps/api/src/reservas/reservas.service.ts) → [`pagos.service.ts`](apps/api/src/pagos/pagos.service.ts) → webhook → confirmación y QR |
+| **Repository** | Clases abstractas como token de inyección + implementación con Prisma, p. ej. [`reserva.repository.ts`](apps/api/src/reservas/reserva.repository.ts) |
+| **Factory Method** | [`espacio.factory.ts`](apps/api/src/sedes/dominio/espacio.factory.ts), `Usuario.desdeFila` y `NotificacionFactory` en [`notificaciones.module.ts`](apps/api/src/notificaciones/notificaciones.module.ts) |
+| **Strategy** | [`estrategia-precio.ts`](apps/api/src/reservas/precios/estrategia-precio.ts) (tarifa base, descuento del plan, tarifa corporativa) y [`politica-cancelacion.ts`](apps/api/src/reservas/dominio/politica-cancelacion.ts) |
+| **State** | [`estado-reserva.ts`](apps/api/src/reservas/estados/estado-reserva.ts): PENDIENTE → CONFIRMADA → EN_CURSO → COMPLETADA, o CANCELADA. Una transición no permitida lanza un error en vez de dejar datos incoherentes |
+| **Observer** | Eventos de dominio ([`eventos.ts`](apps/api/src/comun/eventos.ts)) escuchados por notificaciones y por la [auditoría](apps/api/src/auditoria/auditoria.module.ts) |
+| **Adapter** | [`pasarela-pago.ts`](apps/api/src/pagos/pasarela/pasarela-pago.ts) (la interfaz que usa WorkFlex) + [`pasarela-simulada.adapter.ts`](apps/api/src/pagos/pasarela/pasarela-simulada.adapter.ts) |
+| **Singleton** | [`prisma.service.ts`](apps/api/src/comun/prisma/prisma.service.ts): un solo cliente y un solo pool de conexiones para toda la aplicación |
+| **Control de acceso** | [`regla-acceso.ts`](apps/api/src/accesos/regla-acceso.ts) (regla pura, con pruebas) y [`accesos.module.ts`](apps/api/src/accesos/accesos.module.ts) |
+| **Membresías** (horas incluidas, flujo 5b) | [`membresias.service.ts`](apps/api/src/membresias/membresias.service.ts) y [`membresia.ts`](apps/api/src/membresias/dominio/membresia.ts) |
+| **Reportes** | [`reportes.service.ts`](apps/api/src/reportes/reportes.service.ts) |
+| **RNF-05**: seguridad | JWT + bcrypt + roles en [`seguridad.ts`](apps/api/src/comun/seguridad/seguridad.ts) |
+| **RNF-08**: reservar en ≤ 3 pasos | Portada → espacio → franja y «Reservar» |
+| **RNF-10**: API documentada | OpenAPI/Swagger en `/api/docs` |
 
-Arquitectura: monolito modular. Cada módulo de `apps/api/src` usa solo los servicios exportados de otro o escucha sus eventos, nunca su repositorio. Las decisiones técnicas por fase están en [PLAN.md](PLAN.md) y el diseño de referencia en [`docs/diseno/`](docs/diseno/).
+Los diagramas originales del trabajo (clases, casos de uso, secuencia, modelo ER, arquitectura y wireframes) están en [`docs/diseno/`](docs/diseno/), en PlantUML y PNG.
 
-## Arrancar en local
+---
 
-Necesitas Node 24, npm 11 y Docker Desktop.
+## 🔒 La regla de no solapamiento
+
+Dos capas, porque cada una cubre lo que la otra no puede:
+
+1. **En el servicio** (`ReservasService`): antes de insertar se buscan reservas activas que se crucen con la franja. Sirve para responder con un mensaje claro y **proponer alternativas**: otros espacios libres en esa franja y franjas cercanas del mismo espacio.
+2. **En PostgreSQL**: aunque dos peticiones pasen la comprobación a la vez, solo una puede escribir:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+ALTER TABLE "reserva" ADD CONSTRAINT "reserva_sin_solape"
+  EXCLUDE USING gist ("espacio_id" WITH =, tstzrange("inicio", "fin", '[)') WITH &&)
+  WHERE ("estado" IN ('PENDIENTE', 'CONFIRMADA', 'EN_CURSO'));
+```
+
+- El rango `[)` (cerrado al principio, abierto al final) permite reservas **pegadas**: una que acaba a las 12:00 y otra que empieza a las 12:00 no chocan.
+- Solo cuentan las reservas activas: las canceladas o completadas no bloquean.
+- Los errores de la base (`23P01` de exclusión, `40P01` de interbloqueo, `P2028` de transacción) se traducen a un **409**, nunca a un 500.
+
+La prueba de integración arranca un PostgreSQL de verdad con **Testcontainers**, lanza varias reservas simultáneas sobre la misma franja y comprueba que exactamente una gana.
+
+---
+
+## 💶 Precios, planes y cancelaciones
+
+**Precio base por tipo de espacio** (polimorfismo de `calcularPrecio`):
+
+- **Puesto flexible**: horas × precio por hora.
+- **Sala de reuniones**: horas × precio por hora (las que tienen videoconferencia, más caras).
+- **Despacho privado**: horas × precio por hora, con **tope de jornada**: a partir de 6 horas se cobra la jornada completa.
+
+Sobre ese precio se encadenan las **estrategias** (`EstrategiaPrecio`): descuento del plan y tarifa corporativa para empleados de una empresa. Los precios llevan **IVA incluido** (21 %) y el desglose muestra base imponible e IVA.
+
+**Planes de membresía**:
+
+| Plan | Cuota | Incluye |
+|---|---|---|
+| Por horas | Sin cuota | Pagas cada reserva |
+| **Flex** | 119 €/mes | 20 h al mes y 15 % de descuento en todas las sedes |
+| Corporativo | 349 €/mes | Para equipos: 60 h al mes, 25 % de descuento y facturación a la empresa |
+
+Un plan de pago queda **PENDIENTE** hasta que la pasarela confirma la primera cuota. Se renueva solo cada mes (en la demo la cuota se da por cobrada) y las facturas se generan en PDF al vuelo con pdfkit, sin guardarlas en disco.
+
+**Cancelación** (Strategy `PoliticaCancelacion`): reembolso completo con más de 24 h de antelación. Cambiar de hora mantiene la duración y vuelve a pasar por la regla de no solapamiento.
+
+---
+
+## 🎟️ Acceso con QR, paneles y reportes
+
+**Validar la entrada** (`POST /accesos/validar`, solo gestor o administración). Acepta el código o la URL completa del QR y aplica una regla pura con pruebas:
+
+| Motivo de rechazo | Cuándo |
+|---|---|
+| `NO_EXISTE` | El código no corresponde a ninguna reserva |
+| `OTRA_SEDE` | La reserva es de otra sede distinta a la del gestor |
+| `CANCELADA` / `NO_PAGADA` | La reserva no está confirmada |
+| `DEMASIADO_PRONTO` | Faltan más de 15 minutos para el inicio |
+| `TERMINADA` | La franja ya ha acabado |
+
+Si es válida, la reserva pasa a **EN_CURSO** y la entrada se registra **una sola vez**: escanear dos veces responde «Ya había entrado». El QR apunta a `/acceso/WF-XXXXXXXX`: si lo abre el personal se valida al momento; si lo abre otra persona, solo explica qué es, sin datos de la reserva.
+
+**Panel de sede** (`GET /panel/sede`): ocupación, reservas, entradas e ingresos del día; ocupación por hora; agenda de las próximas reservas; estado de cada espacio y sus bloqueos. Un bloqueo que pisa reservas activas se rechaza con 409.
+
+**Reportes** (`GET /reportes/ocupacion`, solo administración): totales, y ocupación e ingresos por sede, por tipo de espacio, por franja horaria y por día, para rangos de hasta 92 días. Con `formato=csv` se descarga un CSV con BOM, separador `;` y saltos CRLF, para que Excel en español lo abra sin tocar nada.
+
+Los gráficos siguen una guía de visualización: **una serie por gráfico**, un solo color de datos (cobre `#B8702F`, con contraste comprobado sobre el fondo), sin doble eje, con tooltip y una tabla «Ver los datos» para lectores de pantalla.
+
+---
+
+## 💾 Datos y persistencia
+
+- **PostgreSQL 16** con **Prisma 7** y el *driver adapter* de `pg`. Pool de conexiones limitado (`DB_POOL_MAX`, 5 por defecto), porque la base gratuita admite pocas.
+- **16 tablas**: empresa, usuario, plan_membresia, membresia, sede, espacio, equipamiento, espacio_equipamiento, bloqueo, reserva, registro_acceso, pago, factura, linea_factura, notificacion y auditoria. Siguen el [modelo ER del trabajo](docs/diseno/modelo-er.png).
+- **IDs numéricos** y nombres de dominio en español (Reserva, Espacio, Sede…), como en el diseño.
+- **Datos de demo automáticos**: al arrancar con la base vacía, la API carga 3 sedes, unos 8 espacios por sede, 3 planes, una empresa, los usuarios de prueba y **30 días de historial** con reservas y entradas. Las fechas son relativas a hoy, así que la demo nunca se queda «en el pasado».
+- **Tareas programadas**: cada minuto se caducan las reservas pendientes sin pagar y se pasan a EN_CURSO o COMPLETADA las que empiezan o terminan.
+- **Nada en disco**: los PDF y los QR se generan al vuelo, porque el disco del servidor gratuito se pierde al reiniciar.
+
+---
+
+## 🔌 La API
+
+Todas las rutas de negocio cuelgan de `/api/v1`; la documentación interactiva está en **`/api/docs`** (Swagger) y la salud en **`/api/health`**, que también comprueba la base de datos.
+
+| Área | Rutas |
+|---|---|
+| Autenticación | `POST /auth/login` · `POST /auth/registro` · `GET /auth/yo` · `PATCH /auth/yo` |
+| Sedes y espacios | `GET /sedes` · `GET /sedes/:id/espacios` · `GET /espacios/disponibilidad` · `GET /espacios/ocupacion` · `GET /espacios/resumen-hoy` · `GET /espacios/:id` · `GET /espacios/:id/presupuesto` |
+| Reservas | `POST /reservas` · `GET /reservas` · `GET /reservas/:id` · `GET /reservas/:id/qr` · `PATCH /reservas/:id` · `DELETE /reservas/:id` |
+| Pagos y facturas | `POST /pagos` · `POST /pagos/webhook` · `GET /facturas` · `GET /facturas/:id/pdf` · pasarela simulada: `GET /pasarela-simulada/:referencia`, `POST …/pagar`, `POST …/rechazar` |
+| Membresías | `GET /planes` · `GET /membresias/mia` · `POST /membresias` |
+| Gestión | `POST /accesos/validar` · `POST /espacios/:id/bloqueos` · `DELETE /bloqueos/:id` · `GET /panel/sede` · `GET /reportes/ocupacion` |
+
+Los errores siguen un formato único (`{ "error": "…", "detalle": … }`) gracias a un filtro global; un conflicto de reserva devuelve `{ "error": "Franja ocupada", "alternativas": [ … ] }`.
+
+---
+
+## 🎨 Diseño de la interfaz
+
+- **Dirección de arte «Tu día en WorkFlex»**: madera de nogal y roble, cuero, latón y luz cálida. Paleta espresso, café, nogal, roble, caramelo, crema y salvia, con contraste AA comprobado. La ficha completa y los *prompts* están en [`docs/arte/direccion-de-arte.md`](docs/arte/direccion-de-arte.md).
+- **Imágenes generadas con Higgsfield** a partir de una imagen clave usada como referencia, para que todas las escenas parezcan el mismo sitio. Se sirven en WebP con `srcset` (hasta 2560 px en pantallas grandes y versiones ligeras para móvil).
+- **Portada en escenas**: cabecera con buscador, la franja horaria interactiva, los tres tipos de espacio con datos reales de la sede, las sedes, los planes y el acceso con QR. Hay animaciones suaves al aparecer, pero **ninguna retiene el scroll**: la página se baja con normalidad.
+- **Tipografía**: Fraunces (titulares) y DM Sans (texto), **servidas desde el propio dominio**.
+- **Pensada para el móvil**: barra inferior con las cuatro secciones de cada rol y ningún desbordamiento horizontal a 375 px.
+- **Rendimiento**: cada pantalla se carga bajo demanda (`React.lazy`) y GSAP y Lenis solo viajan con la portada.
+- **Primera visita lenta**: el servidor gratuito se duerme. La web muestra estados de carga y reintenta sola con espera creciente.
+
+---
+
+## ✅ Calidad: pruebas y accesibilidad
+
+```
+Pruebas unitarias      5 archivos · 31 pruebas  (Vitest)
+Pruebas de integración 1 archivo  ·  8 pruebas  (Vitest + Testcontainers, PostgreSQL real)
+```
+
+- **Unitarias**: cálculo de precios y descuentos encadenados, transiciones de estado de la reserva, membresías y horas incluidas, fechas en la zona de la sede y la regla de acceso con QR.
+- **Integración** contra un PostgreSQL 16 de verdad: no solapamiento, **peticiones simultáneas a la misma franja** (solo una gana), flujo 5b con horas del plan y descuento.
+- **oxlint** en las dos apps (en la API, con reglas que usan los tipos), **Prettier** y TypeScript en modo `strict`.
+- **Accesibilidad**: HTML semántico, foco visible, etiquetas en todos los controles, textos alternativos, `prefers-reduced-motion` respetado, iconos siempre acompañados de texto y tablas de datos en los gráficos.
+- Cada fase se revisó en el navegador (escritorio y móvil) con Playwright antes de cerrarla.
+
+---
+
+## 🔐 Seguridad y privacidad
+
+- **Contraseñas** con bcrypt; **JWT** con caducidad de 8 horas; al caducar, la web cierra la sesión sola.
+- **Guard global**: toda ruta exige sesión salvo las marcadas como públicas, y cada rol solo ve lo suyo (un gestor no puede tocar otra sede).
+- **Webhook firmado con HMAC-SHA256** sobre el cuerpo exacto recibido (`rawBody`); una firma incorrecta se rechaza.
+- **Validación** de todas las entradas con `class-validator` (`whitelist`: los campos de más se descartan).
+- **Ningún secreto en el repositorio**: todo por variables de entorno (`JWT_SECRET` y `WEBHOOK_SECRET` los genera Render).
+- **Privacidad**: sin cookies, sin analítica y **sin ningún servicio de terceros en el navegador** (ni siquiera Google Fonts). Solo se guarda la sesión en `localStorage`, que es estrictamente necesaria, así que no hace falta banner de consentimiento.
+- **Páginas legales** ([aviso legal](https://work-flex.es/aviso-legal), [privacidad](https://work-flex.es/privacidad), [cookies](https://work-flex.es/cookies), [términos](https://work-flex.es/terminos)) adaptadas a una demo académica sin actividad comercial. Se generan desde un único archivo de datos del titular, [`datos-legales.json`](apps/web/src/paginas/legal/datos-legales.json).
+
+---
+
+## 🚀 Despliegue en Render
+
+Todo está en [`render.yaml`](render.yaml) (Blueprint): un servicio web Node y una base de datos PostgreSQL, ambos en el **plan gratuito** y en **Frankfurt**.
+
+- `buildCommand`: `npm ci --include=dev && npm run build` (compila la web y la API).
+- `startCommand`: aplica las migraciones (`prisma migrate deploy`) y arranca la API. Si la base está vacía, carga sola los datos de demo.
+- `healthCheckPath: /api/health`, que da error si la base de datos no responde.
+- Dominios **work-flex.es** y **www.work-flex.es** (este redirige al primero), con certificado HTTPS de Render. El dominio está en Arsys con un registro `A` a Render y un `CNAME` para `www`.
+- **Cada `git push` a `main` vuelve a desplegar.**
+
+Para montarlo desde cero: en Render, **New → Blueprint**, elegir este repositorio y aceptar. Los secretos se generan solos.
+
+### Renovar la base de datos gratuita
+
+La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes) y solo puede haber **una** base gratuita activa por cuenta, así que primero se borra la vieja. Como la base está definida en `render.yaml`, el Blueprint la vuelve a crear con el mismo nombre y la conecta solo. Lleva unos 5 minutos:
+
+1. En Render, abre la base `workflex-db` → **Settings → Delete Database** y confirma. Los datos de demo se regeneran solos, no se pierde nada importante.
+2. Ve a **Blueprints → work-flex** y pulsa **Manual Sync**. Render detecta que falta `workflex-db`, la crea de nuevo (gratis, Frankfurt) y actualiza `DATABASE_URL` del servicio, que se redespliega.
+3. Al arrancar, las migraciones crean el esquema y la API carga los datos de demo. Comprueba `https://work-flex.es/api/health` (debe decir `"baseDeDatos":"ok"`).
+
+No edites `DATABASE_URL` a mano: el Blueprint la gestiona y una sincronización la sobrescribiría. Si `/api/health` responde `"baseDeDatos":"error"`, lo más probable es que la base haya caducado: sigue estos pasos.
+
+---
+
+## 🖥️ Arrancarlo en local
+
+Necesitas **Node 24**, **npm 11** y **Docker Desktop** abierto.
 
 ```bash
 docker compose up -d   # PostgreSQL 16 en el puerto 5432
@@ -63,50 +377,78 @@ npm install            # instala las dos apps y genera el cliente de Prisma
 npm run dev            # API en :3000 y web en http://localhost:5180
 ```
 
-`npm run dev` crea `apps/api/.env` a partir de `.env.example` si no existe y aplica las migraciones pendientes. Después, la API carga sola los datos de demo si la base está vacía.
+`npm run dev` crea `apps/api/.env` a partir de [`.env.example`](.env.example) si no existe y aplica las migraciones pendientes. Después, la API carga sola los datos de demo si la base está vacía.
 
 - Web: http://localhost:5180
-- Documentación de la API (Swagger): http://localhost:3000/api/docs
-- Salud del servicio: http://localhost:3000/api/health
+- Swagger: http://localhost:3000/api/docs
+- Salud: http://localhost:3000/api/health
 
 | Comando | Qué hace |
 |---|---|
-| `npm test` | Pruebas unitarias de la API (Vitest): precios, estados de la reserva, política de cancelación, regla de acceso |
-| `npm run test:e2e` | Pruebas de integración con PostgreSQL real (Testcontainers, necesita Docker): no solapamiento y peticiones simultáneas |
+| `npm test` | Pruebas unitarias de la API |
+| `npm run test:e2e` | Pruebas de integración con PostgreSQL real (necesita Docker) |
 | `npm run lint` | oxlint en las dos apps |
+| `npm run format` | Prettier sobre el código |
 | `npm run build` | Compila la web y la API (la API sirve la web en producción) |
+| `npm run db:migrate` | Crea y aplica una migración tras cambiar el esquema de Prisma |
 | `npm run db:reset` | Borra la base, vuelve a migrar y carga los datos de demo |
 
-## Despliegue en Render
+> El puerto de la web es el **5180** (el 5173 lo usa otro proyecto).
 
-Todo está en [`render.yaml`](render.yaml): un web service Node (la API sirve también la web) y una base de datos PostgreSQL, los dos en el plan gratuito y en Frankfurt.
+---
 
-1. En Render: **New → Blueprint**, elegir este repositorio y aceptar. Se crean `work-flex` y `workflex-db`; `JWT_SECRET` y `WEBHOOK_SECRET` se generan solos.
-2. El primer despliegue compila, aplica las migraciones y, al arrancar, carga los datos de demo. Comprueba `https://work-flex.onrender.com/api/health` (debe decir `"baseDeDatos":"ok"`).
-3. **Dominio**: en el servicio, **Settings → Custom Domains** ya aparecen `work-flex.es` y `www.work-flex.es`. En el proveedor del dominio, crea los registros DNS que indica Render (normalmente un registro `A` para `work-flex.es` y un `CNAME` de `www` a `work-flex.onrender.com`) y pulsa **Verify**. Render emite el certificado HTTPS solo.
+## 🗂️ Estructura del repositorio
 
-Cada `git push` a `main` vuelve a desplegar.
+```
+apps/
+├── api/                         NestJS 12 + Prisma 7 (solo ESM)
+│   ├── prisma/                  esquema, migraciones (con la restricción de exclusión) y seed
+│   ├── src/
+│   │   ├── comun/               Prisma (Singleton), seguridad (JWT, roles), errores, fechas, salud, seed
+│   │   ├── usuarios/            login, registro, perfil · Usuario → Cliente, GestorSede, Administrador
+│   │   ├── sedes/               Sede, Espacio → Puesto, Sala, Despacho · EspacioFactory · bloqueos
+│   │   ├── reservas/            ReservasService, disponibilidad, estados (State), precios (Strategy), tareas
+│   │   ├── membresias/          planes, membresías, horas incluidas, renovación
+│   │   ├── pagos/               pasarela (Adapter), webhook HMAC, facturas en PDF
+│   │   ├── accesos/             regla de acceso y validación del QR
+│   │   ├── reportes/            panel de sede y reportes con CSV
+│   │   ├── notificaciones/      observador de eventos + NotificacionFactory
+│   │   └── auditoria/           observador de eventos → tabla de auditoría
+│   └── test/                    integración con Testcontainers
+└── web/                         React 19 + Vite
+    ├── public/media/            imágenes de la portada, espacios y sedes (WebP)
+    └── src/
+        ├── api/                 cliente HTTP, sesión y hooks de TanStack Query
+        ├── componentes/         marco (cabecera, pie, barra inferior), buscador, ticket, gráficos…
+        ├── paginas/             portada (escenas), resultados, espacio, pasarela, reservas, plan,
+        │                        perfil, panel, validar, reportes, acceso, legal
+        ├── estilos/             tokens de diseño y base
+        └── utilidades/          fechas, formato, búsqueda
+docs/
+├── diseno/                      diagramas UML, modelo ER, arquitectura, wireframes y texto del trabajo
+├── arte/                        dirección de arte y originales generados con Higgsfield
+├── capturas/                    capturas de este README
+└── PROMPT-INICIAL.md            requisitos de la demo
+render.yaml                      Blueprint de Render
+PLAN.md                          plan por fases y decisiones técnicas
+```
 
-### Renovar la base de datos gratuita
+---
 
-La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes) y solo puede haber **una** base gratuita activa por cuenta, así que primero se borra la vieja y después se crea la nueva. Como la base está definida en `render.yaml`, el Blueprint la vuelve a crear con el mismo nombre y la conecta solo. Lleva unos 5 minutos:
+## 📌 Estado y fuera de alcance
 
-1. En Render, abre la base `workflex-db` → **Settings → Delete Database** y confirma. Los datos de demo se regeneran solos, no se pierde nada importante.
-2. Ve a **Blueprints → work-flex** y pulsa **Manual Sync**. Render detecta que falta `workflex-db`, la crea de nuevo (gratis, Frankfurt) y actualiza `DATABASE_URL` del servicio, que se redespliega.
-3. Al arrancar, las migraciones crean el esquema y la API carga los datos de demo. Comprueba `https://work-flex.es/api/health` (debe decir `"baseDeDatos":"ok"`).
+**Hecho (fases 0 a 5 de [PLAN.md](PLAN.md)):** cimientos y base de datos con la restricción de exclusión · portada y búsqueda · reserva con pago simulado, webhook y QR · «Mis reservas» con cambios y cancelaciones · planes, descuentos, horas incluidas y facturas · panel del gestor, validación de QR y bloqueos · reportes con gráficos y CSV · páginas legales · publicación en Render con dominio propio.
 
-No edites `DATABASE_URL` a mano: el Blueprint la gestiona y una sincronización la sobrescribiría.
+**Fuera del alcance de la demo** (se explica en el trabajo): login con Google o Microsoft y doble factor (RNF-05 queda en contraseña con hash y roles), refresh tokens (basta un JWT de 8 horas), pasarela de pago real, correo y notificaciones push reales (las notificaciones se registran en la base), reservas recurrentes y lista de espera (RF-08), NFC y tornos, auditoría detallada, facturación mensual corporativa, gestión completa de sedes y planes desde el panel de administración e internacionalización (solo español). La caché Redis y la cola de eventos del diagrama de arquitectura se sustituyen por consultas directas y eventos en memoria.
 
-Si `/api/health` responde `"baseDeDatos":"error"`, lo más probable es que la base haya caducado: sigue estos pasos.
+**Mantenimiento:** la demo debe seguir viva hasta el **30 de enero de 2027**; la base de datos gratuita se renueva cada mes siguiendo [estos pasos](#renovar-la-base-de-datos-gratuita).
 
-## Fuera del alcance de la demo
+---
 
-Login con Google/Microsoft y doble factor (RNF-05 queda en contraseña con hash y roles), refresh tokens (basta un JWT de 8 horas), pasarela de pago real, correo y notificaciones push reales (las notificaciones se registran en la base), reservas recurrentes y lista de espera (RF-08), NFC y tornos, auditoría detallada, facturación mensual corporativa, gestión completa de sedes y planes desde el panel del administrador e internacionalización (solo español). La caché Redis y la cola de eventos del diagrama de arquitectura se sustituyen por consultas directas y eventos en memoria.
+<div align="center">
 
-## Estructura
+Trabajo académico de **José Miguel Romera Rodríguez** · Programación II e Ingeniería del Software · curso 2026-2027
 
-- `apps/api`: NestJS 12 + Prisma 7 + PostgreSQL 16 (monolito modular, solo ESM).
-- `apps/web`: React 19 + Vite + TanStack Query + Framer Motion; GSAP + Lenis en la portada; Recharts en los reportes.
-- `docs/diseno/`: diagramas UML, modelo ER, arquitectura y wireframes del trabajo.
-- `docs/arte/`: dirección de arte y originales de las imágenes y vídeos generados con Higgsfield.
-- `scripts/fotogramas-recorrido.sh`: convierte los vídeos del recorrido en los fotogramas de la portada.
+<sub>WorkFlex es una empresa ficticia: los espacios, precios y pagos de la demo no son reales. Imágenes generadas con IA. Desarrollado con ayuda de <a href="https://claude.com/claude-code">Claude Code</a>.</sub>
+
+</div>

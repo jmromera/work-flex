@@ -29,18 +29,12 @@
   overflow: hidden;
 }
 
-.poster,
-.video {
+.foto {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.poster {
-  z-index: 1;
-  transition: opacity 400ms ease;
 }
 
 .tarjeta {
@@ -135,15 +129,7 @@
 }
 
 @media (min-width: 768px) {
-  /* En escritorio cada escena dura dos pantallas de scroll y el encuadre queda fijo. */
-  .escena {
-    height: 220vh;
-  }
-
   .fijo {
-    position: sticky;
-    top: 0;
-    height: 100svh;
     align-items: center;
   }
 
@@ -153,11 +139,5 @@
 
   .tarjeta {
     margin: 0 clamp(2rem, 6vw, 6rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .escena {
-    height: auto;
   }
 }

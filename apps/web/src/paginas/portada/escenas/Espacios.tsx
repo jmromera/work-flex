@@ -1,10 +1,10 @@
 import { Monitor, PenLine, Projector, Users, Video } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useEspaciosDeSede } from '../../../api/hooks';
 import type { Espacio, TipoEspacio } from '../../../api/tipos';
 import { formatoEuros, NOMBRE_TIPO, personas } from '../../../utilidades/formato';
-import { CONDICIONES, gsap, ScrollTrigger, useGSAP } from '../movimiento';
+import { CONDICIONES, gsap, useGSAP } from '../movimiento';
 import css from './Espacios.module.css';
 
 const ESCENAS: { tipo: TipoEspacio; clave: string; frase: string; enlace: string }[] = [
@@ -36,8 +36,8 @@ const ICONO_EQUIPO: Record<string, typeof Monitor> = {
 };
 
 /**
- * Escena 3, "tres espacios". En escritorio, cada espacio tiene su recorrido de cámara controlado
- * por el scroll (vídeo codificado con todos los fotogramas clave para que avance sin tirones).
+ * Escena 3, "tres espacios". Cada espacio a pantalla completa con su foto (2000 px en pantallas
+ * grandes) y una tarjeta con sus datos; la foto se "abre" al entrar, sin retener el scroll.
  * Los datos de la tarjeta (capacidad, equipamiento, precio) son los de la sede de Madrid.
  */
 export function Espacios() {
@@ -86,14 +86,12 @@ function resumir(espacios?: Espacio[]): ResumenTipo | undefined {
 
 function EscenaEspacio({ tipo, clave, frase, enlace, lado, resumen }: PropsEscena) {
   const raiz = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [conVideo, setConVideo] = useState(false);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(CONDICIONES, (contexto) => {
-        const { movimiento, escritorio } = contexto.conditions as Record<string, boolean>;
+        const { movimiento } = contexto.conditions as Record<string, boolean>;
         if (!movimiento) return;
 
         // La cámara "se acerca": el marco se abre al entrar en la escena.
@@ -118,48 +116,6 @@ function EscenaEspacio({ tipo, clave, frase, enlace, lado, resumen }: PropsEscen
           ease: 'power3.out',
           scrollTrigger: { trigger: raiz.current, start: 'top 35%' },
         });
-
-        if (!escritorio) return;
-        const recorrido = ScrollTrigger.create({
-          trigger: raiz.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          onUpdate: ({ progress }) => {
-            const v = video.current;
-            if (v && v.duration) v.currentTime = progress * (v.duration - 0.05);
-          },
-        });
-        // Vídeo controlado por scroll: se descarga entero (blob) antes de engancharlo, para no saltar.
-        let url: string | null = null;
-        let cancelado = false;
-        const cargar = ScrollTrigger.create({
-          trigger: raiz.current,
-          start: 'top 250%',
-          once: true,
-          onEnter: async () => {
-            const res = await fetch(`/media/espacios/${clave}-recorrido.mp4`);
-            const blob = await res.blob();
-            if (cancelado || !video.current) return;
-            url = URL.createObjectURL(blob);
-            video.current.src = url;
-            // Si el usuario ya ha avanzado por la escena, el vídeo arranca en el punto correcto.
-            video.current.addEventListener(
-              'loadedmetadata',
-              () => {
-                const v = video.current;
-                if (v) v.currentTime = recorrido.progress * (v.duration - 0.05);
-              },
-              { once: true },
-            );
-            setConVideo(true);
-          },
-        });
-        return () => {
-          cancelado = true;
-          cargar.kill();
-          recorrido.kill();
-          if (url) URL.revokeObjectURL(url);
-        };
       });
     },
     { scope: raiz },
@@ -170,13 +126,14 @@ function EscenaEspacio({ tipo, clave, frase, enlace, lado, resumen }: PropsEscen
       <div className={css.fijo}>
         <div className={css.marco} data-marco>
           <img
-            className={css.poster}
-            src={`/media/espacios/${clave}-poster.webp`}
+            className={css.foto}
+            src={`/media/espacios/${clave}.webp`}
+            srcSet={`/media/espacios/${clave}.webp 1200w, /media/espacios/${clave}-2000.webp 2000w`}
+            sizes="100vw"
             alt=""
             loading="lazy"
-            style={{ opacity: conVideo ? 0 : 1 }}
+            decoding="async"
           />
-          <video ref={video} className={css.video} muted playsInline preload="auto" aria-hidden />
         </div>
 
         <article className={css.tarjeta} data-tarjeta>
