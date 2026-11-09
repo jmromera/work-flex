@@ -42,3 +42,10 @@ services:
       # La demo vuelve cada día a su estado inicial (datos de prueba con fechas de hoy).
       - key: DEMO_RESTAURAR_CADA_DIA
         value: 'true'
+      # «Próximamente»: la web solo enseña la portada de lanzamiento y las páginas legales.
+      # Para abrirla al público: 'false' (Render recompila solo). Se lee al compilar la web.
+      - key: VITE_PROXIMAMENTE
+        value: 'true'
+      # Clave del enlace privado https://work-flex.es/?acceso=<clave> (se ve en el panel de Render).
+      - key: CLAVE_ACCESO_DEMO
+        generateValue: true
