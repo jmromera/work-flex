@@ -6,7 +6,6 @@ import { Espacios } from './escenas/Espacios';
 import { Franja } from './escenas/Franja';
 import { Hero } from './escenas/Hero';
 import { Planes } from './escenas/Planes';
-import { Recorrido } from './escenas/Recorrido';
 import { Sedes } from './escenas/Sedes';
 import { irA, ScrollTrigger, usePrefiereMovimiento, useScrollSuave } from './movimiento';
 
@@ -32,7 +31,6 @@ export default function Portada() {
   return (
     <>
       <Hero movimiento={movimiento} />
-      <Recorrido movimiento={movimiento} />
       <Franja />
       <Espacios />
       <Sedes />

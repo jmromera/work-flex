@@ -8,8 +8,8 @@ import { gsap, useGSAP } from '../movimiento';
 import css from './Hero.module.css';
 
 /**
- * Escena 1, 8:00. Vídeo en bucle (sin cortes: empieza y acaba en el mismo fotograma),
- * titular y buscador ya funcional. Se pinta sin esperar a la API: el póster es local.
+ * Escena 1, 8:00. Foto a pantalla completa (en la resolución que pida la pantalla), titular y
+ * buscador ya funcional. Se pinta sin esperar a la API: la imagen es local.
  */
 export function Hero({ movimiento }: { movimiento: boolean }) {
   const raiz = useRef<HTMLElement>(null);
@@ -29,23 +29,14 @@ export function Hero({ movimiento }: { movimiento: boolean }) {
 
   return (
     <section ref={raiz} className={css.hero} aria-labelledby="titulo-hero">
-      {movimiento ? (
-        <video
-          className={css.fondo}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/media/portada/hora-08.webp"
-          aria-hidden
-        >
-          <source src="/media/portada/hero.webm" type="video/webm" />
-          <source src="/media/portada/hero.mp4" type="video/mp4" />
-        </video>
-      ) : (
-        <img className={css.fondo} src="/media/portada/hora-08.webp" alt="" />
-      )}
+      <img
+        className={css.fondo}
+        src="/media/portada/hora-08.webp"
+        srcSet="/media/portada/hora-08-movil.webp 960w, /media/portada/hora-08.webp 1920w, /media/portada/hora-08-2560.webp 2560w"
+        sizes="100vw"
+        alt=""
+        fetchPriority="high"
+      />
 
       <div className={css.contenido}>
         <h1 id="titulo-hero" className={css.titulo}>

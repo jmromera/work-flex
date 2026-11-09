@@ -4,11 +4,6 @@
   color: var(--lino);
 }
 
-/* Con movimiento la sección mide varias pantallas y el escenario se queda fijo mientras avanza la hora. */
-.conScroll {
-  height: 420vh;
-}
-
 .escenario {
   position: relative;
   min-height: 100svh;
@@ -16,12 +11,6 @@
   align-items: end;
   overflow: hidden;
   isolation: isolate;
-}
-
-.conScroll .escenario {
-  position: sticky;
-  top: 0;
-  height: 100svh;
 }
 
 .luz {
@@ -190,35 +179,120 @@
   }
 }
 
-/* Regla de latón de 8:00 a 20:00 */
-.regla {
+/* Controles del reloj: botón "Ver el día", -30 min, regla de latón de 8:00 a 20:00 y +30 min. */
+.controles {
   grid-area: regla;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.reproducir,
+.paso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  border: 1px solid rgb(200 145 90 / 0.6);
+  border-radius: 999px;
+  background: rgb(30 21 16 / 0.55);
+  color: var(--lino);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.reproducir {
+  padding: 0 1.1rem;
+  background: var(--caramelo);
+  border-color: var(--caramelo);
+  color: var(--espresso);
+}
+
+.paso {
+  width: 2.75rem;
+}
+
+.reproducir:hover {
+  background: #d6a06a;
+}
+
+.paso:hover:not(:disabled) {
+  background: rgb(200 145 90 / 0.3);
+}
+
+.paso:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reproducir:focus-visible,
+.paso:focus-visible,
+.regla input:focus-visible {
+  outline: 3px solid var(--caramelo);
+  outline-offset: 3px;
+}
+
+.regla {
   position: relative;
-  margin-top: 1.25rem;
   padding-bottom: 1.4rem;
 }
 
-.pista {
-  position: relative;
-  height: 2px;
-  background: rgb(200 145 90 / 0.45);
+/* El deslizador nativo, vestido de latón (la pista y el tirador). */
+.regla input {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
 }
 
-.marcador {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
+.regla input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgb(200 145 90 / 0.55);
+}
+
+.regla input::-moz-range-track {
+  height: 2px;
+  background: rgb(200 145 90 / 0.55);
+}
+
+.regla input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border: 0;
   border-radius: 50%;
   background: var(--caramelo);
-  box-shadow: 0 0 0 5px rgb(200 145 90 / 0.25);
-  translate: -50% -50%;
-  transition: left 120ms linear;
+  box-shadow: 0 0 0 6px rgb(200 145 90 / 0.25);
+}
+
+.regla input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--caramelo);
+  box-shadow: 0 0 0 6px rgb(200 145 90 / 0.25);
+}
+
+/* Las horas y la etiqueta "ahora" se alinean con el recorrido del tirador (9 px a cada lado). */
+.horas,
+.ahora {
+  pointer-events: none;
 }
 
 .horas {
   position: absolute;
-  inset: 0.6rem 0 auto;
+  inset: 1.6rem 9px auto;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -244,7 +318,7 @@
 
 .ahora {
   position: absolute;
-  top: -1.6rem;
+  top: -1.1rem;
   translate: -50% 0;
   padding: 0 0.4rem;
   border-radius: 999px;
@@ -253,15 +327,16 @@
   color: var(--lino);
 }
 
-.deslizador {
-  display: grid;
-  gap: 0.3rem;
-  font-size: var(--t-xs);
-}
+@media (max-width: 599px) {
+  .controles {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.6rem;
+  }
 
-.deslizador input {
-  width: 100%;
-  accent-color: var(--caramelo);
+  .reproducir {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 /* Móvil: la escena tiene que caber entera en una pantalla, con la barra inferior incluida. */

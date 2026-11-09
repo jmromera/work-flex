@@ -1,5 +1,5 @@
-import { Armchair, DoorClosed, Presentation } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { Armchair, DoorClosed, Minus, Pause, Play, Plus, Presentation } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOcupacion } from '../../../api/hooks';
 import type { OcupacionDia, TipoEspacio } from '../../../api/tipos';
 import {
@@ -10,7 +10,6 @@ import {
   CIERRE,
   franjaPorDefecto,
 } from '../../../utilidades/fechas';
-import { ScrollTrigger, useGSAP, usePrefiereMovimiento } from '../movimiento';
 import css from './Franja.module.css';
 
 const SEDE_DEMO = 1; // Madrid · Chamberí
@@ -32,47 +31,48 @@ const ICONO: Record<TipoEspacio, typeof Armchair> = {
 };
 
 /**
- * Escena 2, "la franja horaria". El scroll hace avanzar el reloj de 8:00 a 20:00: cambia la luz
- * y el plano de la sede de Madrid muestra qué espacios están libres u ocupados a esa hora,
- * con las reservas reales de hoy. Se entiende sin leer: se reserva por franjas y nunca hay
- * dos personas en el mismo sitio a la vez.
+ * Escena 2, "la franja horaria". Un deslizador (o el botón "Ver el día") mueve el reloj de 8:00 a
+ * 20:00: cambia la luz y el plano de la sede de Madrid muestra qué espacios están libres u ocupados a
+ * esa hora, con las reservas reales de hoy. No secuestra el scroll: la página se baja con normalidad.
  */
 export function Franja() {
-  const raiz = useRef<HTMLElement>(null);
-  const movimiento = usePrefiereMovimiento();
   const [minutos, setMinutos] = useState(10 * 60);
+  const [reproduciendo, setReproduciendo] = useState(false);
   const fecha = useMemo(() => franjaPorDefecto().fecha, []);
   const hoy = ahoraEnMadrid();
   const esHoy = fecha === hoy.fecha;
   const ocupacion = useOcupacion(SEDE_DEMO, fecha);
 
-  // Con movimiento: el progreso del scroll por la sección mueve el reloj (en pasos de 15 min).
-  useGSAP(
-    () => {
-      if (!movimiento) return;
-      ScrollTrigger.create({
-        trigger: raiz.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: ({ progress }) => {
-          const m = INICIO + Math.round((progress * (FIN - INICIO)) / 15) * 15;
-          setMinutos((anterior) => (anterior === m ? anterior : m));
-        },
+  // "Ver el día": avanza 15 min cada 250 ms (unos 12 s de 8:00 a 20:00) y se para al cierre.
+  useEffect(() => {
+    if (!reproduciendo) return;
+    const id = setInterval(() => {
+      setMinutos((m) => {
+        if (m >= FIN) {
+          setReproduciendo(false);
+          return m;
+        }
+        return Math.min(FIN, m + 15);
       });
-    },
-    { scope: raiz, dependencies: [movimiento] },
-  );
+    }, 250);
+    return () => clearInterval(id);
+  }, [reproduciendo]);
+
+  const mover = (delta: number) => {
+    setReproduciendo(false);
+    setMinutos((m) => Math.min(FIN, Math.max(INICIO, m + delta)));
+  };
+  const alternar = () => {
+    if (!reproduciendo && minutos >= FIN) setMinutos(INICIO);
+    setReproduciendo(!reproduciendo);
+  };
 
   const espacios = ocupacion.data ? estadoA(ocupacion.data, minutos) : null;
   const libres = espacios?.filter((e) => e.estado === 'libre').length ?? 0;
   const posicion = (m: number) => ((m - INICIO) / (FIN - INICIO)) * 100;
 
   return (
-    <section
-      ref={raiz}
-      className={`${css.franja} ${movimiento ? css.conScroll : ''}`}
-      aria-labelledby="titulo-franja"
-    >
+    <section className={css.franja} aria-labelledby="titulo-franja">
       <div className={css.escenario}>
         {LUCES.map((luz, i) => (
           <picture
@@ -81,7 +81,13 @@ export function Franja() {
             style={{ opacity: opacidad(i, minutos), zIndex: i }}
           >
             <source media="(max-width: 767px)" srcSet={`/media/portada/${luz.imagen}-movil.webp`} />
-            <img src={`/media/portada/${luz.imagen}.webp`} alt="" loading="lazy" />
+            <img
+              src={`/media/portada/${luz.imagen}.webp`}
+              srcSet={`/media/portada/${luz.imagen}.webp 1920w, /media/portada/${luz.imagen}-2560.webp 2560w`}
+              sizes="100vw"
+              alt=""
+              loading="lazy"
+            />
           </picture>
         ))}
 
@@ -121,31 +127,47 @@ export function Franja() {
             )}
           </ul>
 
-          <div className={css.regla}>
-            {movimiento ? (
-              <div className={css.pista} aria-hidden>
-                <span className={css.marcador} style={{ left: `${posicion(minutos)}%` }} />
-              </div>
-            ) : (
-              <label className={css.deslizador}>
-                <span>Hora del día</span>
-                <input
-                  type="range"
-                  min={INICIO}
-                  max={FIN}
-                  step={30}
-                  value={minutos}
-                  onChange={(e) => setMinutos(Number(e.target.value))}
-                  aria-valuetext={aHora(minutos)}
-                />
-              </label>
-            )}
-            {esHoy && hoy.minutos > INICIO && hoy.minutos < FIN && (
-              <span className={css.ahora} style={{ left: `${posicion(hoy.minutos)}%` }}>
-                ahora
-              </span>
-            )}
-            {movimiento && (
+          <div className={css.controles}>
+            <button
+              type="button"
+              className={css.reproducir}
+              onClick={alternar}
+              aria-pressed={reproduciendo}
+            >
+              {reproduciendo ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+              {reproduciendo ? 'Pausar' : 'Ver el día'}
+            </button>
+            <button
+              type="button"
+              className={css.paso}
+              onClick={() => mover(-30)}
+              disabled={minutos <= INICIO}
+              aria-label="Media hora antes"
+            >
+              <Minus size={16} aria-hidden />
+            </button>
+            <div className={css.regla}>
+              <input
+                type="range"
+                min={INICIO}
+                max={FIN}
+                step={15}
+                value={minutos}
+                onChange={(e) => {
+                  setReproduciendo(false);
+                  setMinutos(Number(e.target.value));
+                }}
+                aria-label="Hora del día"
+                aria-valuetext={aHora(minutos)}
+              />
+              {esHoy && hoy.minutos > INICIO && hoy.minutos < FIN && (
+                <span
+                  className={css.ahora}
+                  style={{ left: `calc(9px + (100% - 18px) * ${posicion(hoy.minutos) / 100})` }}
+                >
+                  ahora
+                </span>
+              )}
               <ol className={css.horas} aria-hidden>
                 {Array.from({ length: CIERRE - APERTURA + 1 }, (_, i) => APERTURA + i).map((h) => (
                   <li key={h} style={{ left: `${posicion(h * 60)}%` }}>
@@ -153,7 +175,16 @@ export function Franja() {
                   </li>
                 ))}
               </ol>
-            )}
+            </div>
+            <button
+              type="button"
+              className={css.paso}
+              onClick={() => mover(30)}
+              disabled={minutos >= FIN}
+              aria-label="Media hora después"
+            >
+              <Plus size={16} aria-hidden />
+            </button>
           </div>
         </div>
       </div>
