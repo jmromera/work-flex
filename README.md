@@ -17,7 +17,9 @@
 
 <img src="docs/capturas/01-portada.jpg" alt="Portada de WorkFlex: «Tu espacio. Tu hora.» con el buscador de reservas sobre una foto de la sala" width="860">
 
-**[🌐 Abrir la demo: work-flex.es](https://work-flex.es)** · **[🧭 Plan y decisiones](PLAN.md)** · **[📐 Diseño del trabajo](docs/diseno/)**
+### [🌐 Abrir la demo: work-flex.es](https://work-flex.es) · [📘 Probar la API: work-flex.es/api/docs](https://work-flex.es/api/docs)
+
+**[🧭 Plan y decisiones](PLAN.md)** · **[📐 Diseño del trabajo](docs/diseno/)** · **[🔌 La API en detalle](#-la-api)**
 
 </div>
 
@@ -44,6 +46,7 @@ Tiene tres tipos de usuario, cada uno con su pantalla:
 | 💳 **Pago como en la vida real, sin cobrar nada** | La reserva queda pendiente, la pasarela (simulada) avisa por **webhook firmado con HMAC** y solo entonces se confirma. Si no se paga en 10 minutos, caduca y libera el espacio. |
 | 🎟️ **Del QR a la puerta** | El ticket lleva un QR que el gestor escanea con la cámara del móvil: la API comprueba sede, estado, pago y horario, y registra la entrada una sola vez. |
 | 📊 **Paneles con datos de verdad** | Los datos de demo incluyen 30 días de historial (~1 200 reservas y ~800 entradas), así que los indicadores y gráficos nunca salen vacíos. |
+| 📘 **API documentada y que se prueba en vivo** | [`/api/docs`](https://work-flex.es/api/docs) es un Swagger con todas las rutas, sus parámetros, ejemplos y respuestas. Con «Authorize» y un token de las cuentas de prueba se puede reservar desde ahí mismo (RNF-10). |
 | 🎨 **Portada cuidada** | Fotografía generada con IA siguiendo una ficha de dirección de arte (madera, café y latón) y una escena interactiva que muestra la ocupación real de una sede a cada hora del día. |
 
 ---
@@ -289,7 +292,31 @@ Los gráficos siguen una guía de visualización: **una serie por gráfico**, un
 
 ## 🔌 La API
 
-Todas las rutas de negocio cuelgan de `/api/v1`; la documentación interactiva está en **`/api/docs`** (Swagger) y la salud en **`/api/health`**, que también comprueba la base de datos.
+> ### 📘 Documentación interactiva: **[work-flex.es/api/docs](https://work-flex.es/api/docs)**
+>
+> Toda la API está descrita con **OpenAPI 3** y se puede **probar en vivo** desde el navegador con Swagger UI: cada ruta con su descripción, los parámetros, un ejemplo del cuerpo y las respuestas posibles (incluido el 409 con alternativas). Es el requisito **RNF-10** del trabajo hecho realidad.
+>
+> En local está en http://localhost:3000/api/docs y el JSON de la especificación, en [`/api/docs-json`](https://work-flex.es/api/docs-json).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/capturas/11-swagger.jpg" alt="Swagger UI de la API de WorkFlex con las rutas agrupadas por área"></td>
+<td width="50%"><img src="docs/capturas/12-swagger-reservas.jpg" alt="Detalle de POST /api/v1/reservas en Swagger con el ejemplo del cuerpo"></td>
+</tr>
+<tr>
+<td align="center"><sub>Las rutas agrupadas por área (salud, auth, sedes, espacios, reservas…)</sub></td>
+<td align="center"><sub><code>POST /reservas</code> abierto: cuerpo de ejemplo y botón «Try it out»</sub></td>
+</tr>
+</table>
+
+**Probarla en 4 pasos desde Swagger:**
+
+1. Abre [`/api/docs`](https://work-flex.es/api/docs) y despliega `POST /api/v1/auth/login` → **Try it out**.
+2. Envía `{ "email": "cliente@workflex.demo", "password": "Demo1234!" }` y copia el `token` de la respuesta.
+3. Pulsa **Authorize** (arriba a la derecha), pega el token y confirma.
+4. Ya puedes llamar a las rutas protegidas: `GET /reservas`, `POST /reservas`, `GET /reservas/{id}/qr`…
+
+Todas las rutas de negocio cuelgan de `/api/v1`; la salud está en **`/api/health`**, que también comprueba la base de datos.
 
 | Área | Rutas |
 |---|---|
@@ -380,7 +407,7 @@ npm run dev            # API en :3000 y web en http://localhost:5180
 `npm run dev` crea `apps/api/.env` a partir de [`.env.example`](.env.example) si no existe y aplica las migraciones pendientes. Después, la API carga sola los datos de demo si la base está vacía.
 
 - Web: http://localhost:5180
-- Swagger: http://localhost:3000/api/docs
+- **Documentación de la API (Swagger): http://localhost:3000/api/docs**
 - Salud: http://localhost:3000/api/health
 
 | Comando | Qué hace |
