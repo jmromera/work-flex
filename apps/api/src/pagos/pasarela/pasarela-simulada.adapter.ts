@@ -7,8 +7,8 @@ import {
   type DatosCobro,
   type IntencionPago,
   type NotificacionPasarela,
-  PasarelaPago,
-} from './pasarela-pago.js';
+  MetodoPago,
+} from './metodo-pago.js';
 
 interface IntencionSimulada extends DatosCobro {
   referencia: string;
@@ -24,7 +24,7 @@ interface IntencionSimulada extends DatosCobro {
  * Guarda sus intenciones en memoria: es "otro sistema", no comparte nuestra base de datos.
  */
 @Injectable()
-export class PasarelaSimuladaAdapter extends PasarelaPago {
+export class PasarelaSimuladaAdapter extends MetodoPago {
   private readonly logger = new Logger('PasarelaSimulada');
   private readonly intenciones = new Map<string, IntencionSimulada>();
 

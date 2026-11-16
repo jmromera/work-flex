@@ -340,3 +340,23 @@ model EstadoDemo {
 
   @@map("estado_demo")
 }
+
+/// Idempotencia de POST /reservas y POST /pagos (apartado 7.3 del trabajo): la primera petición
+/// con una Idempotency-Key guarda aquí su respuesta; si llega otra con la misma clave, se devuelve
+/// la respuesta guardada en lugar de repetir la operación. Las claves caducan a las 24 horas.
+model ClaveIdempotencia {
+  id          Int      @id @default(autoincrement())
+  usuarioId   Int      @map("usuario_id")
+  ruta        String
+  clave       String
+  /// Huella (SHA-256) del cuerpo: la misma clave con otro cuerpo es un error del cliente (422).
+  huella      String
+  /// null mientras la primera petición sigue en curso.
+  codigoHttp  Int?     @map("codigo_http")
+  respuesta   Json?    @db.JsonB
+  creadaEn    DateTime @default(now()) @map("creada_en") @db.Timestamptz
+
+  @@unique([usuarioId, ruta, clave])
+  @@index([creadaEn])
+  @@map("clave_idempotencia")
+}

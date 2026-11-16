@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -11,6 +11,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccesosModule } from './accesos/accesos.module.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { ComunModule } from './comun/comun.module.js';
+import { IdempotenciaInterceptor } from './comun/idempotencia/idempotencia.js';
+import { RegistroPeticionesInterceptor } from './comun/observabilidad/registro-peticiones.js';
 import { GuardSeguridad } from './comun/seguridad/seguridad.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
@@ -91,6 +93,10 @@ function cabecerasCache(res: { setHeader(n: string, v: string): void }, ruta: st
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: GuardSeguridad },
+    // Interceptores globales: primero el registro de cada petición (observabilidad) y después
+    // la idempotencia, que solo actúa en las rutas marcadas con @Idempotente().
+    { provide: APP_INTERCEPTOR, useClass: RegistroPeticionesInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: IdempotenciaInterceptor },
   ],
 })
 export class AppModule {}

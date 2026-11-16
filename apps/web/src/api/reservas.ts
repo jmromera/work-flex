@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { pedir } from './cliente';
+import { pedir, pedirIdempotente } from './cliente';
 import type { DesglosePrecio, TipoEspacio } from './tipos';
 
 export type EstadoReserva = 'PENDIENTE' | 'CONFIRMADA' | 'EN_CURSO' | 'COMPLETADA' | 'CANCELADA';
@@ -81,15 +81,15 @@ export function useAccionesReserva() {
         inicio: string;
         fin: string;
         usarHorasPlan?: boolean;
-      }) => pedir<ReservaCreada>('/api/v1/reservas', { method: 'POST', body: JSON.stringify(d) }),
+      }) => pedirIdempotente<ReservaCreada>('/api/v1/reservas', d),
       onSettled: refrescar,
     }),
     pagar: useMutation({
       mutationFn: (reservaId: number) =>
-        pedir<{ referencia: string; urlPago: string; importe: number }>('/api/v1/pagos', {
-          method: 'POST',
-          body: JSON.stringify({ reservaId }),
-        }),
+        pedirIdempotente<{ referencia: string; urlPago: string; importe: number }>(
+          '/api/v1/pagos',
+          { reservaId },
+        ),
     }),
     cancelar: useMutation({
       mutationFn: (id: number) =>
