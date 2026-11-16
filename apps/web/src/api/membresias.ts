@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { leerToken, pedir } from './cliente';
+import { leerToken, pedir, pedirIdempotente } from './cliente';
 import type { Plan } from './tipos';
 
 export interface MiMembresia {
@@ -48,9 +48,8 @@ export function useContratarPlan() {
         },
       );
       if (!r.requierePago) return { urlPago: null as string | null };
-      const pago = await pedir<{ urlPago: string }>('/api/v1/pagos', {
-        method: 'POST',
-        body: JSON.stringify({ membresiaId: r.membresia.id }),
+      const pago = await pedirIdempotente<{ urlPago: string }>('/api/v1/pagos', {
+        membresiaId: r.membresia.id,
       });
       return { urlPago: `${pago.urlPago}?membresia=${r.membresia.id}` };
     },

@@ -1,6 +1,8 @@
 /**
- * Patrón Adapter: el resto de WorkFlex solo conoce esta interfaz. Hoy la implementa una pasarela
- * simulada; mañana un StripeAdapter o un RedsysAdapter, sin tocar PagoService ni las reservas.
+ * Interfaz MetodoPago del diagrama de clases (apartados 4.1 y 5.2 del trabajo) y patrón Adapter:
+ * el resto de WorkFlex solo conoce esta interfaz. Hoy la implementa una pasarela simulada
+ * (PasarelaSimuladaAdapter); mañana un StripeAdapter o un RedsysAdapter, sin tocar PagosService
+ * ni las reservas (principio abierto/cerrado).
  * WorkFlex nunca ve datos de tarjeta: los introduce el cliente en la página de la pasarela (RNF-06).
  */
 export interface IntencionPago {
@@ -26,7 +28,8 @@ export interface NotificacionPasarela {
 
 export const CABECERA_FIRMA = 'x-pasarela-firma';
 
-export abstract class PasarelaPago {
+/** Clase abstracta para que Nest la use como token de inyección (una interface no existe en ejecución). */
+export abstract class MetodoPago {
   abstract crearIntencion(datos: DatosCobro): Promise<IntencionPago>;
   abstract reembolsar(referencia: string, importe: number): Promise<boolean>;
 }

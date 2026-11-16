@@ -110,6 +110,13 @@ En producción, NestJS sirve la API en `/api/v1` y el build de React (`apps/web/
 - **Pool de conexiones** limitado con `DB_POOL_MAX` (5 por defecto).
 - **Caché HTTP**: `/assets` (con hash) un año e inmutable, `/media` una semana, `index.html` siempre revalidado, para ahorrar tráfico del plan gratuito.
 
+### Ajustes para cuadrar con el trabajo (revisión v7, 16/11/2026)
+
+- **Idempotency-Key** en `POST /reservas` y `POST /pagos` (apartado 7.3): interceptor global que actúa en las rutas marcadas con `@Idempotente()`; la respuesta se guarda en la tabla `clave_idempotencia` (por usuario y ruta, 24 h). Clave repetida = misma respuesta; con otro cuerpo, 422; si la primera sigue en curso, 409; si falla, la clave se libera. La web genera una clave por acción y reintenta con la misma.
+- **`MetodoPago`**: la interfaz de pago se llama como en el diagrama de clases (antes `PasarelaPago`); la implementa `PasarelaSimuladaAdapter`.
+- **Observabilidad mínima**: una línea de log por petición (método, ruta, código y milisegundos). Métricas y alertas quedan como propuesta.
+- **CI**: GitHub Actions pasa lint, formato, pruebas unitarias, integración con PostgreSQL real y compilación; Render despliega solo si pasan (`autoDeployTrigger: checksPass`).
+
 ## 4. Módulos de la API y dónde se ve cada patrón
 
 ```
@@ -120,7 +127,7 @@ apps/api/src
 ├── sedes/          Sede, Espacio (abstracta) → PuestoFlexible, DespachoPrivado, SalaReuniones; EspacioFactory; Bloqueo
 ├── reservas/       ReservaService, DisponibilidadService, ReservaRepository; estados/ (State); PoliticaCancelacion (Strategy); precios/ EstrategiaPrecio (Strategy)
 ├── accesos/        RegistroAcceso, generación y validación de QR
-├── pagos/          PagoService, PasarelaPago (interfaz) + PasarelaSimuladaAdapter (Adapter), Factura + LineaFactura
+├── pagos/          PagoService, MetodoPago (interfaz) + PasarelaSimuladaAdapter (Adapter), Factura + LineaFactura
 ├── reportes/       ocupación e ingresos, CSV
 ├── notificaciones/ listener de eventos + NotificacionFactory (Factory Method)
 └── auditoria/      listener de eventos → tabla auditoria
