@@ -51,3 +51,25 @@ export async function pedirTexto(ruta: string): Promise<string> {
   if (!res.ok) throw new ErrorApi(res.status, { error: res.statusText });
   return res.text();
 }
+
+/**
+ * POST idempotente (apartado 7.3 del trabajo): crea una Idempotency-Key para esta acción y, si la
+ * red falla o el servidor está despertando (5xx), reintenta con la MISMA clave. Así, aunque la
+ * petición llegue dos veces, la API no crea dos reservas ni dos pagos: devuelve la respuesta original.
+ */
+export async function pedirIdempotente<T>(ruta: string, cuerpo: unknown, intentos = 3): Promise<T> {
+  const clave = crypto.randomUUID();
+  for (let intento = 1; ; intento++) {
+    try {
+      return await pedir<T>(ruta, {
+        method: 'POST',
+        body: JSON.stringify(cuerpo),
+        headers: { 'Idempotency-Key': clave },
+      });
+    } catch (error) {
+      const reintentable = !(error instanceof ErrorApi) || error.estado >= 500;
+      if (!reintentable || intento >= intentos) throw error;
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** (intento - 1)));
+    }
+  }
+}

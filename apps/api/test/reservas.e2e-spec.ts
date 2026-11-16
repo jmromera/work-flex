@@ -150,3 +150,79 @@ describe('POST /api/v1/reservas', () => {
     expect(res.status).toBe(401);
   });
 });
+
+/**
+ * Idempotencia (apartado 7.3 del trabajo): si el usuario pulsa dos veces o la red reenvía la
+ * petición con la misma Idempotency-Key, no aparecen dos reservas ni dos pagos.
+ */
+describe('Idempotency-Key en POST /reservas y POST /pagos', () => {
+  const conClave = (
+    clave: string,
+    espacioId: number,
+    fecha: string,
+    desde: string,
+    hasta: string,
+  ) => reservar(espacioId, fecha, desde, hasta).set('Idempotency-Key', clave);
+
+  it('la misma clave dos veces → la misma reserva, sin crear otra', async () => {
+    const primera = await conClave('reserva-dos-clics-1', 1003, dia(40), '10:00', '12:00');
+    const segunda = await conClave('reserva-dos-clics-1', 1003, dia(40), '10:00', '12:00');
+    expect(primera.status).toBe(201);
+    expect(segunda.status).toBe(201);
+    expect(segunda.body).toEqual(primera.body);
+    expect(segunda.headers['idempotent-replayed']).toBe('true');
+    expect(primera.headers['idempotent-replayed']).toBeUndefined();
+  });
+
+  it('la misma clave con otros datos → 422', async () => {
+    const res = await conClave('reserva-dos-clics-1', 1003, dia(40), '14:00', '15:00');
+    expect(res.status).toBe(422);
+  });
+
+  it('cinco reenvíos simultáneos con la misma clave → una sola reserva', async () => {
+    const respuestas = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        conClave('reenvio-simultaneo-1', 1004, dia(41), '09:00', '10:00'),
+      ),
+    );
+    // Solo la primera se ejecuta; las demás reciben la misma respuesta o un 409 «en curso»,
+    // nunca un «Franja ocupada» (no han llegado a intentar reservar).
+    const ids = new Set(respuestas.filter((r) => r.status === 201).map((r) => r.body.id));
+    expect(ids.size).toBe(1);
+    for (const r of respuestas.filter((r) => r.status !== 201)) {
+      expect(r.status).toBe(409);
+      expect(r.body.error).toMatch(/en curso/);
+    }
+  }, 30_000);
+
+  it('si la petición falla, la clave se libera y se puede reintentar', async () => {
+    // 1003 ya está reservado de 10:00 a 12:00 ese día: 409 «Franja ocupada».
+    const ocupada = await conClave('reintento-tras-fallo', 1003, dia(40), '11:00', '12:00');
+    expect(ocupada.status).toBe(409);
+    expect(ocupada.body.error).toBe('Franja ocupada');
+    const otraHora = await conClave('reintento-tras-fallo', 1003, dia(40), '16:00', '17:00');
+    expect(otraHora.status).toBe(201);
+  });
+
+  it('una clave con formato no válido → 400', async () => {
+    const res = await conClave('corta', 1004, dia(42), '09:00', '10:00');
+    expect(res.status).toBe(400);
+  });
+
+  it('POST /pagos con la misma clave dos veces → un solo pago', async () => {
+    const reserva = await reservar(1005, dia(43), '10:00', '11:00');
+    expect(reserva.status).toBe(201);
+    const pagar = (clave: string) =>
+      request(app.getHttpServer())
+        .post('/api/v1/pagos')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', clave)
+        .send({ reservaId: reserva.body.id });
+    const primero = await pagar('pago-dos-clics-1');
+    const segundo = await pagar('pago-dos-clics-1');
+    expect(primero.status).toBe(201);
+    expect(segundo.status).toBe(201);
+    expect(segundo.body.pagoId).toBe(primero.body.pagoId);
+    expect(segundo.body.referencia).toBe(primero.body.referencia);
+  });
+});

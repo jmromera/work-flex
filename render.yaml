@@ -20,7 +20,9 @@ services:
     # Las migraciones crean el esquema si la base es nueva; la API carga los datos de demo si está vacía.
     startCommand: npm run db:deploy -w apps/api && node apps/api/dist/main.js
     healthCheckPath: /api/health
-    autoDeploy: true
+    # Despliega cada push a main, pero solo cuando pasan las comprobaciones de GitHub Actions
+    # (.github/workflows/pruebas.yml): si fallan las pruebas, la versión no se publica.
+    autoDeployTrigger: checksPass
     domains:
       - work-flex.es
       - www.work-flex.es

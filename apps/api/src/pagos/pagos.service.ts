@@ -7,7 +7,7 @@ import { horaLocal } from '../comun/fechas.js';
 import { MembresiasService } from '../membresias/membresias.service.js';
 import { ReservasService } from '../reservas/reservas.service.js';
 import { firmaValida } from './pasarela/firma.js';
-import { type NotificacionPasarela, PasarelaPago } from './pasarela/pasarela-pago.js';
+import { type NotificacionPasarela, MetodoPago } from './pasarela/metodo-pago.js';
 import { PagoRepository } from './pago.repository.js';
 
 /** PagoService del diagrama de secuencia: inicia el cobro y procesa el resultado de la pasarela. */
@@ -17,7 +17,7 @@ export class PagosService {
 
   constructor(
     private readonly repo: PagoRepository,
-    private readonly pasarela: PasarelaPago,
+    private readonly pasarela: MetodoPago,
     private readonly reservas: ReservasService,
     private readonly membresias: MembresiasService,
     private readonly config: ConfigService,
