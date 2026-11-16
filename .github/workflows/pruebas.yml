@@ -1,0 +1,50 @@
+# Integración continua (apartado 7.4 del trabajo): cada push y cada pull request pasan el lint,
+# las pruebas unitarias, las de integración contra un PostgreSQL real (Testcontainers, incluida
+# la de concurrencia) y la compilación. Render solo despliega main si estas comprobaciones pasan
+# (autoDeployTrigger: checksPass en render.yaml): ninguna versión se publica si fallan.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Lint, pruebas y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valores solo para las pruebas: no son secretos de producción (esos los genera Render).
+      JWT_SECRET: secreto-solo-para-ci
+      WEBHOOK_SECRET: webhook-solo-para-ci
+      APP_BASE_URL: http://localhost:5180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Formato (Prettier)
+        run: npx prettier --check "apps/*/src/**/*.{ts,tsx,css}" "apps/api/test/**/*.ts" "!apps/api/src/generated/**"
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Pruebas de integración y concurrencia (PostgreSQL real)
+        run: npm run test:e2e
+
+      - name: Compilación
+        run: npm run build

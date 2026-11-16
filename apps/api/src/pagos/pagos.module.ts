@@ -16,16 +16,17 @@ import {
   Res,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional } from 'class-validator';
 import type { Request, Response } from 'express';
+import { Idempotente } from '../comun/idempotencia/idempotencia.js';
 import { Publico, Roles, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
 import { MembresiasModule } from '../membresias/membresias.module.js';
 import { ReservasModule } from '../reservas/reservas.module.js';
 import { facturaPdf } from './facturas/factura-pdf.js';
 import { PagoRepository, PrismaPagoRepository } from './pago.repository.js';
 import { PagosService } from './pagos.service.js';
-import { CABECERA_FIRMA, PasarelaPago } from './pasarela/pasarela-pago.js';
+import { CABECERA_FIRMA, MetodoPago } from './pasarela/metodo-pago.js';
 import { PasarelaSimuladaAdapter } from './pasarela/pasarela-simulada.adapter.js';
 
 /** Se paga una reserva pendiente o la primera cuota de un plan (una de las dos cosas). */
@@ -47,8 +48,15 @@ export class PagosController {
   // 20 pagos por minuto como mucho.
   @Throttle({ general: { limit: 20, ttl: 60_000 } })
   @Post()
+  @Idempotente()
   @Roles('CLIENTE')
   @ApiBearerAuth()
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description:
+      'Clave única por intento (p. ej. un UUID). Si se repite, se devuelve el mismo pago sin crear otro',
+  })
   @ApiOperation({
     summary: 'Inicia en la pasarela el pago de una reserva o de la cuota de un plan',
   })
@@ -136,8 +144,8 @@ export class PasarelaSimuladaController {
   providers: [
     PagosService,
     PasarelaSimuladaAdapter,
-    // La interfaz PasarelaPago se resuelve con el adaptador simulado (cambiarlo por Stripe = esta línea).
-    { provide: PasarelaPago, useExisting: PasarelaSimuladaAdapter },
+    // La interfaz MetodoPago se resuelve con el adaptador simulado (cambiarlo por Stripe = esta línea).
+    { provide: MetodoPago, useExisting: PasarelaSimuladaAdapter },
     { provide: PagoRepository, useClass: PrismaPagoRepository },
   ],
 })

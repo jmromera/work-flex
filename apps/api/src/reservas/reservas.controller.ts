@@ -15,9 +15,11 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { Idempotente } from '../comun/idempotencia/idempotencia.js';
 import { Roles, UsuarioActual, type UsuarioToken } from '../comun/seguridad/seguridad.js';
 import { qrSvg } from '../accesos/qr.js';
 import { CrearReservaDto, ListarReservasQuery, ModificarReservaDto } from './dto/reserva.dto.js';
@@ -33,6 +35,13 @@ export class ReservasController {
   // 20 reservas por minuto como mucho.
   @Throttle({ general: { limit: 20, ttl: 60_000 } })
   @Post()
+  @Idempotente()
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description:
+      'Clave única por intento (p. ej. un UUID). Si se repite, se devuelve la respuesta original sin crear otra reserva',
+  })
   @ApiOperation({
     summary: 'Crea una reserva PENDIENTE (bloquea el espacio 10 min mientras se paga)',
   })
