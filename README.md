@@ -440,6 +440,8 @@ Para montarlo desde cero: en Render, **New → Blueprint**, elegir este reposito
 
 ### Próximamente y acceso anticipado
 
+> **Estado actual: la demo está abierta al público** (`VITE_PROXIMAMENTE: 'false'` desde el 8 de diciembre de 2026). Lo que sigue explica cómo funcionaba la cortina, por si hiciera falta volver a cerrarla.
+
 Mientras la variable **`VITE_PROXIMAMENTE`** valga `'true'` (en [`render.yaml`](render.yaml)), la web enseña solo una portada de lanzamiento («Tu espacio. Tu hora. Muy pronto.») y las páginas legales. La demo completa sigue ahí para quien tenga el **enlace privado**:
 
 ```
@@ -454,6 +456,8 @@ https://work-flex.es/?acceso=<clave>
 ### Renovar la base de datos gratuita
 
 La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes) y solo puede haber **una** base gratuita activa por cuenta, así que primero se borra la vieja. Como la base está definida en `render.yaml`, el Blueprint la vuelve a crear con el mismo nombre y la conecta solo. Lleva unos 5 minutos:
+
+> **Calendario hasta el 30 de enero de 2027**: la base actual se creó el 8 de diciembre de 2026, así que caduca hacia el **7 de enero de 2027**. Hay que renovarla una vez esa semana (por ejemplo el 5 o 6 de enero) y la nueva aguanta hasta primeros de febrero.
 
 1. En Render, abre la base `workflex-db` → **Settings → Delete Database** y confirma. Los datos de demo se regeneran solos, no se pierde nada importante.
 2. Ve a **Blueprints → work-flex** y pulsa **Manual Sync**. Render detecta que falta `workflex-db`, la crea de nuevo (gratis, Frankfurt) y actualiza `DATABASE_URL` del servicio, que se redespliega.
