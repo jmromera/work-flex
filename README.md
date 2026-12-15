@@ -22,8 +22,6 @@
 
 **[🧭 Plan y decisiones](PLAN.md)** · **[📐 Diseño del trabajo](docs/diseno/)** · **[🔌 La API en detalle](#-la-api)**
 
-<sub>Ahora mismo work-flex.es muestra «Próximamente»: la demo completa se abre con el <a href="#próximamente-y-acceso-anticipado">enlace de acceso anticipado</a>. La documentación de la API es pública.</sub>
-
 </div>
 
 ---
@@ -73,7 +71,8 @@ Tiene tres tipos de usuario, cada uno con su pantalla:
 14. [Despliegue en Render](#-despliegue-en-render)
 15. [Arrancarlo en local](#️-arrancarlo-en-local)
 16. [Estructura del repositorio](#️-estructura-del-repositorio)
-17. [Estado y fuera de alcance](#-estado-y-fuera-de-alcance)
+17. [Cómo se desarrolló](#️-cómo-se-desarrolló)
+18. [Estado y fuera de alcance](#-estado-y-fuera-de-alcance)
 
 ---
 
@@ -438,21 +437,6 @@ Todo está en [`render.yaml`](render.yaml) (Blueprint): un servicio web Node y u
 
 Para montarlo desde cero: en Render, **New → Blueprint**, elegir este repositorio y aceptar. Los secretos se generan solos.
 
-### Próximamente y acceso anticipado
-
-> **Estado actual: la demo está abierta al público** (`VITE_PROXIMAMENTE: 'false'` desde el 8 de diciembre de 2026). Lo que sigue explica cómo funcionaba la cortina, por si hiciera falta volver a cerrarla.
-
-Mientras la variable **`VITE_PROXIMAMENTE`** valga `'true'` (en [`render.yaml`](render.yaml)), la web enseña solo una portada de lanzamiento («Tu espacio. Tu hora. Muy pronto.») y las páginas legales. La demo completa sigue ahí para quien tenga el **enlace privado**:
-
-```
-https://work-flex.es/?acceso=<clave>
-```
-
-- La clave es **`CLAVE_ACCESO_DEMO`**, que genera Render: en el panel, **work-flex → Environment**. Nunca está en el repositorio.
-- La comprueba la API (`POST /api/v1/demo/acceso`, con un límite de 10 intentos por minuto). Si es buena, ese navegador ve la demo desde entonces y la clave desaparece de la barra de direcciones.
-- **Para abrir la web al público**: en [`render.yaml`](render.yaml) cambia `VITE_PROXIMAMENTE` a `'false'` y haz push; Render sincroniza el Blueprint y recompila en un par de minutos. (Cambiarlo solo en el panel no basta: la siguiente sincronización del Blueprint lo devolvería al valor de `render.yaml`.)
-- Es una cortina para no enseñar la demo antes de tiempo, no un control de seguridad: la API está protegida por su cuenta.
-
 ### Renovar la base de datos gratuita
 
 La base de datos gratuita de Render caduca a los 30 días (Render avisa por correo antes) y solo puede haber **una** base gratuita activa por cuenta, así que primero se borra la vieja. Como la base está definida en `render.yaml`, el Blueprint la vuelve a crear con el mismo nombre y la conecta solo. Lleva unos 5 minutos:
@@ -534,6 +518,20 @@ docs/
 render.yaml                      Blueprint de Render
 PLAN.md                          plan por fases y decisiones técnicas
 ```
+
+---
+
+## 🛠️ Cómo se desarrolló
+
+El prototipo partió de una **especificación escrita**, no de improvisar sobre la marcha:
+
+- [`docs/PROMPT-INICIAL.md`](docs/PROMPT-INICIAL.md) fija los requisitos, la arquitectura, el modelo de datos, la API y lo que queda fuera de alcance.
+- Los diagramas de [`docs/diseno/`](docs/diseno/) son la fuente de verdad: si el código y el diseño no cuadran, manda el diseño.
+- [`PLAN.md`](PLAN.md) lo reparte en fases, cada una con su **criterio de terminado**.
+
+Al acabar cada fase se hacía commit y se paraba para revisarla antes de seguir; se ve en el historial, con los commits «Fase 0» a «Fase 5».
+
+No fue un desarrollo guiado por especificaciones formal, con un ticket por funcionalidad. En un proyecto real sería así: el **Product Owner** define la funcionalidad, que entra en el backlog como **ticket** con su historia de usuario y sus criterios de aceptación («**Dado**… **cuando**… **entonces**…»). Ese ticket es la especificación que recibe Claude Code, y el resultado entra por **pull request** con sus pruebas. Así los criterios de aceptación sirven a la vez de instrucción y de prueba.
 
 ---
 
